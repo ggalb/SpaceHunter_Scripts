@@ -3,7 +3,7 @@
 Usage (from the repo root):
     python -I tools/stage_main.py build/release-YYYYMMDD
 
-main holds only the distribution (updates.xri, the current zip, README.md,
+main holds only the distribution (updates.xri, the current zip + legacy zips, README.md,
 LICENSE, CHANGELOG.md, .gitattributes); the sources live on dev. This script
 works in a separate worktree, build/main-worktree (build/ is git-ignored), so
 the dev checkout never switches branches:
@@ -38,14 +38,17 @@ def main():
     if not os.path.isdir(rel):
         fail(rel + " not found")
     names = set(os.listdir(rel))
+    # The release's own zip (named after the folder) plus, since 20261209,
+    # the legacy package for older PI builds (make_release.py LEGACY).
+    date = os.path.basename(rel)[len("release-"):]
     zips = [n for n in names if n.startswith("SpaceHunter_Scripts_") and n.endswith(".zip")]
-    if len(zips) != 1 or names != EXPECTED | set(zips):
-        fail("release folder must hold exactly one zip plus " + ", ".join(sorted(EXPECTED)) +
-             "; found: " + ", ".join(sorted(names)))
-    date = zips[0][len("SpaceHunter_Scripts_"):-4]
+    if "SpaceHunter_Scripts_%s.zip" % date not in zips or names != EXPECTED | set(zips):
+        fail("release folder must hold SpaceHunter_Scripts_%s.zip (+ legacy zips) plus " % date +
+             ", ".join(sorted(EXPECTED)) + "; found: " + ", ".join(sorted(names)))
     xri = open(os.path.join(rel, "updates.xri"), encoding="utf-8").read()
-    if 'fileName="%s"' % zips[0] not in xri:
-        fail("updates.xri does not name " + zips[0])
+    for z in zips:
+        if 'fileName="%s"' % z not in xri:
+            fail("updates.xri does not name " + z)
 
     if not os.path.isdir(WT):
         git(REPO, "worktree", "add", WT, "main")
