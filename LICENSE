@@ -63,9 +63,10 @@ from the PixInsight project, developed by Pleiades Astrophoto and its contributo
 
 Part 1 — Lazy Workflow Part 1
 
-Plate solving uses PixInsight's own ImageSolver script, (C) 2012-2024 Andrés del Pozo /
-(C) 2019-2024 Juan Conejero (PTeam), including its blind solver for images without coordinates.
-Part 1 includes ImageSolver from the PixInsight installation; it is not distributed with this
+Plate solving uses PixInsight's own ImageSolver engine, (C) 2012-2026 Andrés del Pozo /
+(C) 2019-2026 Juan Conejero (PTeam), including its blind solver for images without coordinates.
+Part 1 includes the ImageSolver engine library (include/pjsr/astrometry/ImageSolverEngine.js)
+from the PixInsight installation; it is not distributed with this
 software. No external programs are launched.
 
 Standard PixInsight processes called by this script: SpectroPhotometricFluxCalibration,
