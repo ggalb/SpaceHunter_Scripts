@@ -9,11 +9,12 @@ Copyright © 2026 Georg G Albrecht. MIT License.
 
 | PixInsight | Scripts |
 |---|---|
-| 1.9.6 | Part 1 v2.7.32, Part 2 v2.4.27, Master v1.0.0, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2 (code-signed) |
+| 1.9.6 (build 1723 or later) | Part 1 v2.7.33, Part 2 v2.4.27, Master v1.0.1, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2 (code-signed) |
+| 1.9.6 (builds before 1723) | Part 1 v2.7.32, Part 2 v2.4.27, Master v1.0.0, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2 (code-signed; package of 18 November 2026) |
 
-Older packages (for PixInsight 1.9.5 and earlier) have been withdrawn. The scripts are code-signed;
-Part 1's and the Master's signatures depend on the ImageSolver of the PixInsight version they were signed with, so
-each new PixInsight version gets its own package soon after its release. Script file names carry
+Older packages (for PixInsight 1.9.5 and earlier) have been withdrawn. The scripts are code-signed.
+Since this release, Part 1 and the Master use PixInsight's signed ImageSolver engine library, so
+ImageSolver updates no longer invalidate their signatures. Script file names carry
 no version number (e.g. `SH_LazyWorkflow_Part1_V8.js`); the version is shown in each script's
 dialog. Saved settings are kept when you update.
 

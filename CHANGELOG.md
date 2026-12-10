@@ -4,6 +4,19 @@ Newest release first. Each script's source file also has a detailed change log i
 
 ---
 
+## 9 December 2026 (V8, PixInsight 1.9.6 build 1723 or later, code-signed)
+
+**Part 1 (v2.7.33) and Master (v1.0.1):**
+
+- Fix: PixInsight 1.9.6 build 1723 changed the ImageSolver script, and Part 1 and the Master failed with "Invalid code signature". Both now include PixInsight's signed ImageSolver engine library (include/pjsr/astrometry/ImageSolverEngine.js), which is not part of their own signature: future ImageSolver updates no longer break them.
+- Requires PixInsight 1.9.6 build 1723 or later (the library does not exist in earlier builds). Earlier 1.9.6 builds keep getting the package of 18 November 2026, whose signatures are valid there.
+
+**General:**
+
+- LICENSE and README: ImageSolver engine library described.
+
+---
+
 ## 18 November 2026 (V8, PixInsight 1.9.6, code-signed)
 
 **Part 1 (v2.7.32):**

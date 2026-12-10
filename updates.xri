@@ -8,11 +8,44 @@
       <p>Copyright © 2026 Georg G Albrecht. MIT License.</p>
       <p>Repository: https://github.com/ggalb/SpaceHunter_Scripts</p>
    </description>
-   <!-- PixInsight 1.9.6:1.9.6 only (signed Part 1 depends on its ImageSolver). Packages for 1.9.5 and earlier are withdrawn. -->
-   <platform os="all" arch="noarch" version="1.9.6:1.9.6">
+   <!-- PixInsight 1.9.6 build 1723 and later (signed ImageSolver engine library). -->
+   <platform os="all" arch="noarch" version="1.9.6-0.1723:1.9.6">
+      <package fileName="SpaceHunter_Scripts_20261209.zip" sha1="0fb92ff70db30bb71aca163c46427fbb892a9827" type="script" releaseDate="20261209" title="Space Hunter Scripts 20261209">
+         <description>
+            <p>Changelog (requires PixInsight 1.9.6 build 1723 or later):</p>
+            <p>Compliance with the Certified PixInsight Developer Program (CPDP) Rules, version 1.0.2.</p>
+            <p>All scripts code-signed by a Certified PixInsight Developer (GeorgAlbrecht-SpaceHunter).</p>
+            <p>Part 1 v2.7.33, Master v1.0.1; unchanged: Part 2 v2.4.27, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.</p>
+            <p>Fix: Part 1 and Master failed with &quot;Invalid code signature&quot; on PixInsight 1.9.6 build 1723 (ImageSolver changed).</p>
+            <p>Part 1 and Master now use PixInsight&apos;s signed ImageSolver engine library: ImageSolver updates no longer break their signatures.</p>
+            <p>Full changelog: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/CHANGELOG.md</p>
+         </description>
+         <remove>
+            src/scripts/Space_Hunter/SH_LazyWorkflow_Part1_V8_v2.0.js,
+            src/scripts/Space_Hunter/SH_LazyWorkflow_Part1_V8_v2.1.js,
+            src/scripts/Space_Hunter/SH_LazyWorkflow_Part2_V8_v2.0.js,
+            src/scripts/Space_Hunter/SH_LazyWorkflow_Part2_V8_v2.1.js,
+            src/scripts/Space_Hunter/SH_+Preview_V8_v2.0.js,
+            src/scripts/Space_Hunter/SH_KillPreviews_V8_v2.0.js,
+            src/scripts/Space_Hunter/SH_NamePreviews_V8_v2.0.js,
+            src/scripts/Space_Hunter/SH_LazyWorkflow_Part1_Legacy_v1.4.js,
+            src/scripts/Space_Hunter/SH_Cog.png,
+            src/scripts/Space_Hunter/SH_pdfIcon.png,
+            src/scripts/Space_Hunter/SH_Workflow_Guide.pdf,
+            src/scripts/Space_Hunter/SH_WorkFlow1.svg,
+            src/scripts/Space_Hunter/SH_WorkFlow2.svg,
+            src/scripts/Space_Hunter/SH_PlusPreviews.svg,
+            src/scripts/Space_Hunter/SH_KillPreviews.svg,
+            src/scripts/Space_Hunter/SH_NamePreviews.svg,
+            src/scripts/Space_Hunter/SH_WarningSign.png
+         </remove>
+      </package>
+   </platform>
+   <!-- Earlier 1.9.6 builds: the last package signed against their own ImageSolver. Packages for 1.9.5 and earlier are withdrawn. -->
+   <platform os="all" arch="noarch" version="1.9.6:1.9.6-0.1722">
       <package fileName="SpaceHunter_Scripts_20261118.zip" sha1="144d2250bd9e3c29c78e43d3b5f31ec43a82eb3d" type="script" releaseDate="20261118" title="Space Hunter Scripts 20261118">
          <description>
-            <p>Changelog (requires PixInsight 1.9.6):</p>
+            <p>For PixInsight 1.9.6 builds before 1723. Update PixInsight to get the current package.</p>
             <p>Compliance with the Certified PixInsight Developer Program (CPDP) Rules, version 1.0.2.</p>
             <p>All scripts code-signed by a Certified PixInsight Developer (GeorgAlbrecht-SpaceHunter).</p>
             <p>Part 1 v2.7.32, Part 2 v2.4.27, new: Master v1.0.0; +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.</p>
@@ -43,4 +76,4 @@
       </package>
    </platform>
 </xri>
-<Signature developerId="GeorgAlbrecht-SpaceHunter" timestamp="2026-11-18T23:08:33.973Z" encoding="Base64">G8AsaGlQU2QCbFbxVOT2ir5oxkbMQx8W+uBwVe4xW5BH+NL8Ys1PMBcI72fv/U+Tc5Hxcx6r+ybzXO7M2w2BBw==</Signature>
+<Signature developerId="GeorgAlbrecht-SpaceHunter" timestamp="2026-12-10T00:40:01.754Z" encoding="Base64">yheHH7kwckgNRo9YHLirYjBKhc5FkE7AB6M9sDn2aQbIM7xauYgFV1gyeE5tEw0+XSLv77FP8AX7Mm8G03naBg==</Signature>
