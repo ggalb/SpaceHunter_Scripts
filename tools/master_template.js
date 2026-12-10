@@ -30,7 +30,7 @@
 //  - #engine / #feature-* lines of the parts removed;
 //  - macros SCRIPT_NAME / SCRIPT_VERSION renamed P1_... / P2_...;
 //  - Part 1's ImageSolver #include moved out to file level, after Part 2
-//    (ImageSolver #defines VERSION, TITLE, ... - Part 2's text must not
+//    (it #defines TITLE, SETTINGS_MODULE, ... - Part 2's text must not
 //    come after those macros);
 //  - each part's main() is replaced by the master hooks below (setup,
 //    dialog and run split, so both dialogs come before any processing);
@@ -57,6 +57,10 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.1:  ImageSolver engine included from the signed PJSR library
+//          <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723):
+//          ImageSolver updates no longer invalidate the signature.
+//          Requires build 1723+. Built on Part 1 v2.7.33.
 // v1.0.0:  first release (PI update repository): no "(TEST BUILD)" label.
 // v0.3.6:  TEST "simulate MGC failure" checkbox moved to the author's
 //          internal build (Georg 2026-11-18); the release has none.
@@ -426,9 +430,9 @@ return {
 // ImageSolver library (moved here from Part 1, see header)
 // ############################################################
 /* beautify ignore:start */
-#define USE_SOLVER_LIBRARY true
+#define TITLE               "ImageSolver"
 #define SETTINGS_MODULE     "SOLVER"
-#include "../ImageSolver/ImageSolver.js"
+#include <pjsr/astrometry/ImageSolverEngine.js>
 /* beautify ignore:end */
 
 // ############################################################

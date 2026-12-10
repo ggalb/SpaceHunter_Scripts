@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.32<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.33<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.32
+// Space Hunter Lazy Workflow Part 1 v2.7.33
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -233,6 +233,10 @@
 //       HISTORY lines. Assigning FITS keywords took ~0.12 s per keyword: 136 s
 //       at Apply on an old stack with 1100 HISTORY lines. The lines also
 //       stacked up after History Explorer resets. Older SH: lines stay.
+// v2.7.33: ImageSolver engine included from the signed PJSR library
+//       <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723) instead
+//       of src/scripts/ImageSolver/ImageSolver.js: PI's ImageSolver updates
+//       no longer invalidate this script's signature. Requires build 1723+.
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -256,29 +260,20 @@ CoreApplication.ensureMinimumVersion( 1, 9, 6 );
 // ============================================================
 // ImageSolver engine (V8-native, portable) for auto plate-solve
 // ------------------------------------------------------------
-// We drive PixInsight's CURRENT ImageSolver engine (v6.6.0) as a library,
-// using the SAME method the official WeightedBatchPreprocessing (WBPP) /
-// FastBatchPreprocessing scripts use in BatchPreprocessing/BPP-Solver.js.
-//
-// We do NOT use the old AdP/ImageSolver.js: it is deprecated ("DO NOT USE IN
-// NEWLY PRODUCED CODE"), has no #engine directive (so it only parses under
-// the legacy engine), and #include'ing it into this #engine v8 script fails
-// at parse time (duplicate `let toolTip` in ImageSolverDialog, which V8
-// rejects but the legacy engine tolerated).
-//
-// The modern launcher src/scripts/ImageSolver/ImageSolver.js has a
-// USE_SOLVER_LIBRARY guard: defining it suppresses the launcher's own main()
-// and dialog, and the launcher then pulls in all its dependencies itself
-// (the <pjsr/astrometry/*> library via the portable include path, plus its
-// engine/dialog). So this single relative include is all that is needed, it
-// carries no hardcoded C:/Program Files path, and PixInsight maintains the
-// dependency list. "../ImageSolver/" resolves relative to this script's
-// folder -> <PixInsight>/src/scripts/ImageSolver/, exactly as BPP-Solver.js
-// (in the sibling BatchPreprocessing/ folder) references it.
+// Since PI 1.9.6 build 1723 the ImageSolver engine (v6.7.0) is a PJSR
+// library of its own, include/pjsr/astrometry/ImageSolverEngine.js, signed
+// by the PTeam with its own .xsgn. Files under include/pjsr are not part of
+// this script's code signature, so ImageSolver updates no longer invalidate
+// it (until v2.7.32 we included src/scripts/ImageSolver/ImageSolver.js,
+// which was part of our signature: build 1723 changed it and Part 1 failed
+// signature verification). The engine requires the including script to
+// define TITLE (catalog error messages) and SETTINGS_MODULE (catalog
+// settings). SETTINGS_MODULE stays "SOLVER" as before, so the catalog
+// settings saved by earlier versions are kept.
 /* beautify ignore:start */
-#define USE_SOLVER_LIBRARY true
+#define TITLE               "ImageSolver"
 #define SETTINGS_MODULE     "SOLVER"
-#include "../ImageSolver/ImageSolver.js"
+#include <pjsr/astrometry/ImageSolverEngine.js>
 /* beautify ignore:end */
 
 // ============================================================
@@ -473,7 +468,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.32"
+#define SCRIPT_VERSION "v2.7.33"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.

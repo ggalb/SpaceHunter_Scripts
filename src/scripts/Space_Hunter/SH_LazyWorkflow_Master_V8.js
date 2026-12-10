@@ -2,9 +2,9 @@
 
 #feature-id SHLazyWorkflowMaster : Space_Hunter > SH Lazy Workflow Master
 #feature-icon  @script_icons_dir/SH_Master.svg
-#feature-info Space Hunter Lazy Workflow Master v1.0.0<br/>\
+#feature-info Space Hunter Lazy Workflow Master v1.0.1<br/>\
    <br/>\
-   Runs SH Lazy Workflow Part 1 (v2.7.32) and Part 2 (v2.4.27) as one workflow.<br/>\
+   Runs SH Lazy Workflow Part 1 (v2.7.33) and Part 2 (v2.4.27) as one workflow.<br/>\
    Part 2 continues right after a background model or GC result is applied<br/>\
    in Part 1's chooser panel. Stops after opening DBE, and picks up where<br/>\
    the image was left (re-run marks and History Explorer).<br/>\
@@ -13,13 +13,13 @@
    AutoColor.js Copyright &copy; 2016 Hartmut V. Bornemann. Used with written permission.
 
 // ============================================================
-// Space Hunter Lazy Workflow Master v1.0.0
+// Space Hunter Lazy Workflow Master v1.0.1
 //
 // GENERATED FILE - DO NOT EDIT. Built by build_master.py from:
-//   SH_LazyWorkflow_Part1_V8.js v2.7.32  (sha1 b79bf2f50fc3b31f029dc0aadb71cb87e0ed97db)
+//   SH_LazyWorkflow_Part1_V8.js v2.7.33  (sha1 66c032d234d93e96a791b79cab7e0deb2b846112)
 //   SH_LazyWorkflow_Part2_V8.js v2.4.27  (sha1 da13c5e611c794b08a62f760296de039cf8ddb9a)
 //   source folder: src/scripts/Space_Hunter
-//   built 2026-11-18
+//   built 2026-12-09
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // All acknowledgments of Part 1 and Part 2 apply (see their headers,
@@ -33,7 +33,7 @@
 //  - #engine / #feature-* lines of the parts removed;
 //  - macros SCRIPT_NAME / SCRIPT_VERSION renamed P1_... / P2_...;
 //  - Part 1's ImageSolver #include moved out to file level, after Part 2
-//    (ImageSolver #defines VERSION, TITLE, ... - Part 2's text must not
+//    (it #defines TITLE, SETTINGS_MODULE, ... - Part 2's text must not
 //    come after those macros);
 //  - each part's main() is replaced by the master hooks below (setup,
 //    dialog and run split, so both dialogs come before any processing);
@@ -60,6 +60,10 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.1:  ImageSolver engine included from the signed PJSR library
+//          <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723):
+//          ImageSolver updates no longer invalidate the signature.
+//          Requires build 1723+. Built on Part 1 v2.7.33.
 // v1.0.0:  first release (PI update repository): no "(TEST BUILD)" label.
 // v0.3.6:  TEST "simulate MGC failure" checkbox moved to the author's
 //          internal build (Georg 2026-11-18); the release has none.
@@ -94,7 +98,7 @@
 CoreApplication.ensureMinimumVersion(1, 9, 6);
 
 #define SHM_NAME    "Space Hunter Lazy Workflow Master"
-#define SHM_VERSION "v1.0.0"
+#define SHM_VERSION "v1.0.1"
 // Manual folder = MENU name (Dialog.browseScriptDocumentation), not the ID.
 var SHM_DOC_NAME = "SH Lazy Workflow Master";
 
@@ -5413,19 +5417,19 @@ return {
 // ImageSolver library (moved here from Part 1, see header)
 // ############################################################
 /* beautify ignore:start */
-#define USE_SOLVER_LIBRARY true
+#define TITLE               "ImageSolver"
 #define SETTINGS_MODULE     "SOLVER"
-#include "../ImageSolver/ImageSolver.js"
+#include <pjsr/astrometry/ImageSolverEngine.js>
 /* beautify ignore:end */
 
 // ############################################################
-// PART 1 - SH Lazy Workflow Part 1 v2.7.32 (unchanged copy)
+// PART 1 - SH Lazy Workflow Part 1 v2.7.33 (unchanged copy)
 // ############################################################
 var SHM_Part1 = (function(PIParameters) {
 var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.32
+// Space Hunter Lazy Workflow Part 1 v2.7.33
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -5641,6 +5645,10 @@ var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 //       HISTORY lines. Assigning FITS keywords took ~0.12 s per keyword: 136 s
 //       at Apply on an old stack with 1100 HISTORY lines. The lines also
 //       stacked up after History Explorer resets. Older SH: lines stay.
+// v2.7.33: ImageSolver engine included from the signed PJSR library
+//       <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723) instead
+//       of src/scripts/ImageSolver/ImageSolver.js: PI's ImageSolver updates
+//       no longer invalidate this script's signature. Requires build 1723+.
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -5664,25 +5672,16 @@ CoreApplication.ensureMinimumVersion( 1, 9, 6 );
 // ============================================================
 // ImageSolver engine (V8-native, portable) for auto plate-solve
 // ------------------------------------------------------------
-// We drive PixInsight's CURRENT ImageSolver engine (v6.6.0) as a library,
-// using the SAME method the official WeightedBatchPreprocessing (WBPP) /
-// FastBatchPreprocessing scripts use in BatchPreprocessing/BPP-Solver.js.
-//
-// We do NOT use the old AdP/ImageSolver.js: it is deprecated ("DO NOT USE IN
-// NEWLY PRODUCED CODE"), has no #engine directive (so it only parses under
-// the legacy engine), and #include'ing it into this #engine v8 script fails
-// at parse time (duplicate `let toolTip` in ImageSolverDialog, which V8
-// rejects but the legacy engine tolerated).
-//
-// The modern launcher src/scripts/ImageSolver/ImageSolver.js has a
-// USE_SOLVER_LIBRARY guard: defining it suppresses the launcher's own main()
-// and dialog, and the launcher then pulls in all its dependencies itself
-// (the <pjsr/astrometry/ *> library via the portable include path, plus its
-// engine/dialog). So this single relative include is all that is needed, it
-// carries no hardcoded C:/Program Files path, and PixInsight maintains the
-// dependency list. "../ImageSolver/" resolves relative to this script's
-// folder -> <PixInsight>/src/scripts/ImageSolver/, exactly as BPP-Solver.js
-// (in the sibling BatchPreprocessing/ folder) references it.
+// Since PI 1.9.6 build 1723 the ImageSolver engine (v6.7.0) is a PJSR
+// library of its own, include/pjsr/astrometry/ImageSolverEngine.js, signed
+// by the PTeam with its own .xsgn. Files under include/pjsr are not part of
+// this script's code signature, so ImageSolver updates no longer invalidate
+// it (until v2.7.32 we included src/scripts/ImageSolver/ImageSolver.js,
+// which was part of our signature: build 1723 changed it and Part 1 failed
+// signature verification). The engine requires the including script to
+// define TITLE (catalog error messages) and SETTINGS_MODULE (catalog
+// settings). SETTINGS_MODULE stays "SOLVER" as before, so the catalog
+// settings saved by earlier versions are kept.
 // [master build] ImageSolver #include moved to file level
 
 // ============================================================
@@ -5877,7 +5876,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define P1_SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define P1_SCRIPT_VERSION "v2.7.32"
+#define P1_SCRIPT_VERSION "v2.7.33"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.

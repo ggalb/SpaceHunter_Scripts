@@ -34,8 +34,8 @@ import sys
 
 # Release line: v0.3.x-test until the first PI push = v1.0.0 (2026-11-18).
 # Internal line: stays below v1 for good (never mixed up with a release).
-MASTER_VERSION = "v1.0.0"
-INTERNAL_VERSION = "v0.3.6-internal"
+MASTER_VERSION = "v1.0.1"
+INTERNAL_VERSION = "v0.3.7-internal"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -90,9 +90,9 @@ MAIN_SHA1 = {
 
 INCLUDE_BLOCK = (
     "/* beautify ignore:start */\n"
-    "#define USE_SOLVER_LIBRARY true\n"
+    "#define TITLE               \"ImageSolver\"\n"
     "#define SETTINGS_MODULE     \"SOLVER\"\n"
-    "#include \"../ImageSolver/ImageSolver.js\"\n"
+    "#include <pjsr/astrometry/ImageSolverEngine.js>\n"
     "/* beautify ignore:end */\n")
 
 
