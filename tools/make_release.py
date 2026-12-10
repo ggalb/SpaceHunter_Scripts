@@ -125,7 +125,7 @@ def build_xri(name, sha, date, notes):
     desc = "\n".join("            <p>%s</p>" % esc(l) for l in notes)
     rem = ",\n            ".join(REMOVE)
     return XRI_HEAD + """
-   <!-- PixInsight %s only (signed Part 1 depends on its ImageSolver). Packages for 1.9.5 and earlier are withdrawn. -->
+   <!-- PixInsight %s only (Part 1 and Master need build 1723+: signed ImageSolver engine library). Packages for 1.9.5 and earlier are withdrawn. -->
    <platform os="all" arch="noarch" version="%s">
       <package
          fileName="%s"
