@@ -26,10 +26,31 @@ import xml.etree.ElementTree as ET
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = "src/scripts/Space_Hunter/"
-# Signed Part 1 includes ImageSolver, whose code is part of its signature
-# (tested 2026-11-11): one package per PixInsight version, re-signed when
-# ImageSolver changes.
-PI_VERSIONS = "1.9.6:1.9.6"
+# Since Part 1 v2.7.33 / Master v1.0.1 the scripts include PixInsight's
+# signed ImageSolver engine library (include/pjsr, not part of our signature),
+# which exists from PI 1.9.6 build 1723 (version 1.9.6-0.1723) on. Version
+# syntax: major.minor.release[-revision][.build]; items left out are taken
+# from the running PI, so the upper end "1.9.6" covers all later 1.9.6 builds.
+PI_VERSIONS = "1.9.6-0.1723:1.9.6"
+
+# Earlier 1.9.6 builds keep the last package signed against their own
+# ImageSolver (its signature is valid there, the new scripts cannot load
+# there). The zip is taken unchanged from branch main; its SHA-1 is checked.
+LEGACY = {
+    "versions": "1.9.6:1.9.6-0.1722",
+    "fileName": "SpaceHunter_Scripts_20261118.zip",
+    "sha1": "144d2250bd9e3c29c78e43d3b5f31ec43a82eb3d",
+    "date": "20261118",
+    "notes": [
+        "For PixInsight 1.9.6 builds before 1723. Update PixInsight to get the current package.",
+        "Compliance with the Certified PixInsight Developer Program (CPDP) Rules, version 1.0.2.",
+        "All scripts code-signed by a Certified PixInsight Developer (GeorgAlbrecht-SpaceHunter).",
+        "Part 1 v2.7.32, Part 2 v2.4.27, new: Master v1.0.0; +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.",
+        "New: SH Lazy Workflow Master runs Part 1 and Part 2 as one workflow; Part 2 continues by itself after Apply in Part 1's model / GC panel.",
+        "Part 1: applying a background model or GC result is fast again on old stacks (no FITS HISTORY lines; the model is recorded in the property SpaceHunter:GradientModel).",
+        "Part 2: MAS preview is fast on old stacks (FITS keywords no longer copied to the preview).",
+        "Full changelog: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/CHANGELOG.md"],
+}
 NOTES = "tools/release_notes.txt"
 ROOT_FILES = ["README.md", "LICENSE", "CHANGELOG.md", ".gitattributes"]
 
@@ -121,12 +142,10 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def build_xri(name, sha, date, notes):
+def platform_xml(versions, name, sha, date, notes):
     desc = "\n".join("            <p>%s</p>" % esc(l) for l in notes)
     rem = ",\n            ".join(REMOVE)
-    return XRI_HEAD + """
-   <!-- PixInsight %s only (Part 1 and Master need build 1723+: signed ImageSolver engine library). Packages for 1.9.5 and earlier are withdrawn. -->
-   <platform os="all" arch="noarch" version="%s">
+    return """   <platform os="all" arch="noarch" version="%s">
       <package
          fileName="%s"
          sha1="%s"
@@ -141,9 +160,28 @@ def build_xri(name, sha, date, notes):
          </remove>
       </package>
    </platform>
+""" % (versions, name, sha, date[:8], date, desc, rem)
 
-</xri>
-""" % (PI_VERSIONS, PI_VERSIONS, name, sha, date[:8], date, desc, rem)
+
+def build_xri(name, sha, date, notes):
+    L = LEGACY
+    return (XRI_HEAD +
+        "\n   <!-- PixInsight 1.9.6 build 1723 and later (signed ImageSolver engine library). -->\n" +
+        platform_xml(PI_VERSIONS, name, sha, date, notes) +
+        "\n   <!-- Earlier 1.9.6 builds: the last package signed against their own ImageSolver."
+        " Packages for 1.9.5 and earlier are withdrawn. -->\n" +
+        platform_xml(L["versions"], L["fileName"], L["sha1"], L["date"], L["notes"]) +
+        "\n</xri>\n")
+
+
+def copy_legacy(out_dir):
+    """The legacy zip, unchanged from branch main, with its SHA-1 checked."""
+    data = subprocess.run(["git", "-C", REPO, "show", "main:" + LEGACY["fileName"]],
+                          capture_output=True, check=True).stdout
+    if hashlib.sha1(data).hexdigest() != LEGACY["sha1"]:
+        fail("legacy zip on main does not match its SHA-1")
+    with open(os.path.join(out_dir, LEGACY["fileName"]), "wb") as f:
+        f.write(data)
 
 
 def main():
@@ -182,6 +220,7 @@ def main():
         shutil.rmtree(out_dir)
         fail("SHA-1 %s was already published - change the date or add a suffix" % sha)
 
+    copy_legacy(out_dir)
     xri = build_xri(name, sha, date, notes)
     ET.fromstring(xri.replace("&copy;", "(c)").encode("utf-8"))     # well-formed?
     with open(os.path.join(out_dir, "updates.xri"), "w", encoding="utf-8", newline="\n") as f:
