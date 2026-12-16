@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.33<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.34<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.33
+// Space Hunter Lazy Workflow Part 1 v2.7.34
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -237,6 +237,18 @@
 //       <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723) instead
 //       of src/scripts/ImageSolver/ImageSolver.js: PI's ImageSolver updates
 //       no longer invalidate this script's signature. Requires build 1723+.
+// v2.7.34: MGC edge correction (MGC 1.9.6 edgeCorrection /
+//       edgeAggressiveness), in the model panel only: "Edge correction for
+//       the selected model: [1] [2] [3] Run" makes BM_<scale>[_ASF]_E<n> with
+//       the selected model's settings, to compare in the list and with Show
+//       corrected image. Not in the main dialog (Georg 2026-12-16: pick the
+//       scale and scale factors first, then try edge correction only where
+//       it matters). Each aggressiveness is a full MGC run (~2.5 min at 2048
+//       on 12438x8264, test 2026-12-16: MGC caches the MARS reference but
+//       redoes the large-scale extraction for every edge setting).
+//       Shorter preview names (8 tabs did not fit on a laptop): _autoSF ->
+//       _ASF (old _autoSF previews still recognised). Model descriptions,
+//       list rows and the applied-model record name the edge setting.
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -468,7 +480,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.33"
+#define SCRIPT_VERSION "v2.7.34"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -603,7 +615,27 @@ var DEFAULT_GRADIENT_SCALES = [768, 1024, 2048, 3072];
 var MGC_SCALE_MODES = ["standard", "auto", "both"];
 var MGC_SCALE_MODE_LABELS = ["Standard (1.0)", "Automatic", "Both (compare)"];
 var MGC_LOW_CORRELATION = 0.75;
-var MGC_AUTO_SUFFIX = "_autoSF";
+var MGC_AUTO_SUFFIX = "_ASF";
+// Until v2.7.33: still recognised on previews made by older versions.
+var MGC_AUTO_SUFFIX_OLD = "_autoSF";
+
+// Position and length of the automatic-factors suffix in a preview id
+// ({k: -1} if none).
+function mgcAutoSuffixAt(id)
+{
+   var k = id.indexOf(MGC_AUTO_SUFFIX_OLD);
+   if (k >= 0)
+      return { k: k, len: MGC_AUTO_SUFFIX_OLD.length };
+   var m = /_ASF(?=_|$)/.exec(id);
+   return m ? { k: m.index, len: MGC_AUTO_SUFFIX.length } : { k: -1, len: 0 };
+}
+
+// Edge-corrected models (v2.7.34, model panel): _E + aggressiveness, e.g.
+// BM_2048_E2, BM_2048_ASF_E2.
+function mgcEdgeSuffix(aggr)
+{
+   return "_E" + aggr;
+}
 
 // MARS filters offered for MGC (dialog order)
 var MGC_FILTERS = ["L", "R", "G", "B", "Ha", "OIII", "SII", "IR"];
@@ -2420,7 +2452,7 @@ constructor()
       "<p><b>Automatic:</b> MGC computes one factor per channel so that no image structure " +
       "survives in the model. Often removes less nebula signal; image-dependent, not always better. " +
       "About the same time as Standard.</p>" +
-      "<p><b>Both:</b> two previews per scale (BM_&lt;scale&gt; and BM_&lt;scale&gt;_autoSF) " +
+      "<p><b>Both:</b> two previews per scale (BM_&lt;scale&gt; and BM_&lt;scale&gt;_ASF) " +
       "to compare in the model panel. MGC runs twice per scale.</p>" +
       "<p>The model panel shows the factors and their correlation; channels with " +
       "correlation below " + MGC_LOW_CORRELATION.toFixed(2) + " are flagged.</p>";
@@ -4263,7 +4295,7 @@ function runMGCOnPreviews()
 
       // MGC rejects automatic factors outside [0.1, 10] (e.g. narrowband
       // SPFC against broadband MARS filters). Then: in Both mode skip only
-      // this _autoSF preview (its 1.0 partner still runs); in Auto mode
+      // this _ASF preview (its 1.0 partner still runs); in Auto mode
       // retry this preview with 1.0. Any other failure stops MGC as before
       // (GC fallback). The factors don't depend on the gradient scale, so
       // after one rejection the other automatic runs are not tried again
@@ -4343,15 +4375,15 @@ function shRenameText(oldId, newId)
    return (oldId == newId) ? newId : oldId + " \u2192 " + newId;
 }
 
-// Rename BM_<scale>_autoSF to BM_<scale> when it runs with 1.0 instead. Kept
+// Rename BM_<scale>_ASF (or old _autoSF) to BM_<scale> when it runs with 1.0 instead. Kept
 // as is when that name is taken. Returns the preview's id.
 function shDropAutoSuffix(win, preview)
 {
    var id = preview.id;
-   var k = id.indexOf(MGC_AUTO_SUFFIX);
-   if (k < 0)
+   var at = mgcAutoSuffixAt(id);
+   if (at.k < 0)
       return id;
-   var newId = id.substring(0, k) + id.substring(k + MGC_AUTO_SUFFIX.length);
+   var newId = id.substring(0, at.k) + id.substring(at.k + at.len);
    try {
       var taken = win.previewById(newId);      // View, or null when free
       if (taken == null || taken.isNull)
@@ -4366,7 +4398,7 @@ function shDropAutoSuffix(win, preview)
 // made the previews (per scale the automatic run first: the run after it at
 // the same scale reuses more of MGC's cache, test 2026-11-01), else the
 // window's first numPreviews previews with the dialog's scales; in Both mode
-// a preview named *_autoSF* there gets the automatic factors.
+// a preview named *_ASF* (or old *_autoSF*) there gets the automatic factors.
 function mgcRunOrder(previews)
 {
    var byId = {};
@@ -4395,7 +4427,7 @@ function mgcRunOrder(previews)
       runs.push({
          preview: previews[i],
          scale: WorkflowParameters.getGradientScale(i),
-         auto: mode == "auto" || (mode == "both" && previews[i].id.indexOf(MGC_AUTO_SUFFIX) >= 0)
+         auto: mode == "auto" || (mode == "both" && mgcAutoSuffixAt(previews[i].id).k >= 0)
       });
    return runs;
 }
@@ -4821,7 +4853,8 @@ function bgmDescribe(P)
           ", modelSmoothness " + P.modelSmoothness.toFixed(2) +
           ", MARS filters " + P.grayMARSFilter + "/" + P.redMARSFilter + "/" +
           P.greenMARSFilter + "/" + P.blueMARSFilter +
-          ", scale factors " + (P.autoScaleFactors ? "automatic" : "1.0");
+          ", scale factors " + (P.autoScaleFactors ? "automatic" : "1.0") +
+          ", edge correction " + (P.edgeCorrection ? "aggressiveness " + P.edgeAggressiveness : "off");
 }
 
 // Which model / GC result the gradient correction was made with (v2.7.32):
@@ -4933,7 +4966,8 @@ function bgmApply(win, preview, previews, removePreviews)
    // Leave a trace in the image's metadata of which model was used.
    shSetGradientRecord(win.mainView,
       "MGC gradient model from preview " + preview.id + " (scale " + mgc.gradientScale +
-      ", " + factorsText.split(" / ").join("/") + ")");
+      ", " + factorsText.split(" / ").join("/") +
+      (mgc.edgeCorrection ? ", edge correction " + mgc.edgeAggressiveness : "") + ")");
 
    if (removePreviews)
    {
@@ -4958,6 +4992,7 @@ constructor(win, previews)
    this.selected = 0;
    this.lastSeenViewId = "";
    this.pendingScale = 0;       // set by "Run MGC", handled by the wait loop
+   this.pendingEdge = null;     // aggressiveness list set by edge "Run", handled by the wait loop
    this.pendingCorrected = false; // corrected view to (re)compute, handled by the wait loop
    this.corrWin = null;         // the one SH_corrected_preview window
    this.corrStf = null;         // its stretch, computed once, kept for every model
@@ -5017,6 +5052,56 @@ constructor(win, previews)
 
    this.addScaleValues = [];
    this.refreshAddScale();
+
+   // Edge correction for the selected model (v2.7.34): one MGC run per
+   // ticked aggressiveness, each on a new preview <model>_E<n>.
+   this.edge_Label = new Label(this);
+   this.edge_Label.text = "Edge correction:";
+   this.edge_Label.textAlignment = TextAlignment.Right | TextAlignment.VertCenter;
+   this.edge_Label.setFixedWidth(this.font.width(this.edge_Label.text + "M"));
+   this.addScale_Label.setFixedWidth(this.font.width(this.edge_Label.text + "M"));
+   var edgeTips = ["1/2 of the gradient scale (scale 2048: 1024 px)",
+                   "1/2 and 1/4 (scale 2048: 1024, 512 px) - MGC's default",
+                   "1/2, 1/4 and 1/8 (scale 2048: 1024, 512, 256 px)"];
+   this.edge_Checks = [];
+   for (var a = 1; a <= 3; ++a)
+   {
+      var cb = new CheckBox(this);
+      cb.text = a.toString();
+      cb.checked = false;
+      cb.toolTip = "<p>Aggressiveness " + a + ": edge scales " + edgeTips[a - 1] +
+         ", never below 128 px.</p>";
+      cb.onCheck = function() { dlg.refreshEdge(); };
+      this.edge_Checks.push(cb);
+   }
+   this.edge_Button = new PushButton(this);
+   this.edge_Button.text = "Run MGC";
+   this.edge_Button.toolTip = "<p>MGC edge correction for the <b>selected</b> model: one new " +
+      "model per ticked aggressiveness, with the selected model's scale and scale factors, " +
+      "named like it plus _E1, _E2 or _E3. Compare them in the list and with Show corrected " +
+      "image.</p>" +
+      "<p>Edge correction reshapes the model near the image borders. Try it when the " +
+      "corrected image still shows brighter or darker borders or corners. A higher value " +
+      "does not reach further in; it adds finer corrections close to the border - check " +
+      "that nebulosity there is not darkened.</p>" +
+      "<p>Each value is a full MGC run (about 2.5 min at scale 2048 on a 12k x 8k image).</p>";
+   this.edge_Button.onClick = function()
+   {
+      var list = [];
+      for (var k = 0; k < dlg.edge_Checks.length; ++k)
+         if (dlg.edge_Checks[k].checked && dlg.edge_Checks[k].enabled)
+            list.push(k + 1);
+      if (list.length > 0)
+         dlg.pendingEdge = list;
+   };
+
+   var edgeSizer = new HorizontalSizer;
+   edgeSizer.spacing = 6;
+   edgeSizer.add(this.edge_Label);
+   for (var a = 0; a < this.edge_Checks.length; ++a)
+      edgeSizer.add(this.edge_Checks[a]);
+   edgeSizer.add(this.edge_Button);
+   edgeSizer.addStretch();
 
    // Display only: switch all previews between the image's STF and one
    // shared, stronger model stretch.
@@ -5094,6 +5179,7 @@ constructor(win, previews)
    this.sizer.add(this.modelStretch_CheckBox);
    this.sizer.add(this.corrected_CheckBox);
    this.sizer.add(addScaleSizer);
+   this.sizer.add(edgeSizer);
    this.sizer.add(this.cleanUp_CheckBox);
    this.sizer.add(buttons);
 
@@ -5119,7 +5205,8 @@ BackgroundModelDialog.prototype.addRadio = function(idx)
    // Factors shown in the header: the row only says "auto SF".
    var shared = f.auto && f.sf && this.sharedFactors && mgcSameFactors(f, this.sharedFactors);
    rb.text = this.previews[idx].id + "   (scale " + mgc.gradientScale + ", " +
-      (shared ? "auto SF" : mgcFactorsText(f, " ⚠")) + ")";
+      (shared ? "auto SF" : mgcFactorsText(f, " ⚠")) +
+      (mgc.edgeCorrection ? ", edge " + mgc.edgeAggressiveness : "") + ")";
    rb.toolTip = "<p>" + bgmDescribe(mgc) + "</p>" +
       (f.corr ? "<p>Automatic factors, " + mgcCorrelationText(f) + ".<br/>" +
          "⚠ = correlation below " + MGC_LOW_CORRELATION.toFixed(2) +
@@ -5225,13 +5312,22 @@ BackgroundModelDialog.prototype.setBusy = function(busy)
    this.tool_Button.enabled = !busy;
    this.close_Button.enabled = !busy;
    this.addScale_Button.text = busy ? "Running MGC..." : "Run MGC";
+   this.edge_Button.text = busy ? "Running MGC..." : "Run MGC";
+   if (busy)
+   {
+      for (var k = 0; k < this.edge_Checks.length; ++k)
+         this.edge_Checks[k].enabled = false;
+      this.edge_Button.enabled = false;
+   }
+   else
+      this.refreshEdge();
 };
 
 // Run MGC for one more scale on a new full-frame preview, using the first
 // model's MGC settings with only the scale changed. Called from the wait
 // loop (not from the button handler) so the long run is outside a GUI event.
 // The panel holds automatic and 1.0 models (Both): one preview of each, in
-// the main run's order (1.0, then _autoSF) for tabs and list; the automatic
+// the main run's order (1.0, then _ASF) for tabs and list; the automatic
 // one runs first, as in the main run.
 BackgroundModelDialog.prototype.runAddedScale = function(scale)
 {
@@ -5239,7 +5335,9 @@ BackgroundModelDialog.prototype.runAddedScale = function(scale)
    var img = win.mainView.image;
    var hasAuto = false, hasStd = false;
    for (var i = 0; i < this.previews.length; ++i)
-      if (bgmMgcInstanceOf(this.previews[i]).autoScaleFactors)
+      if (bgmMgcInstanceOf(this.previews[i]).edgeCorrection)
+         continue;   // edge models are made per model (Edge correction row)
+      else if (bgmMgcInstanceOf(this.previews[i]).autoScaleFactors)
          hasAuto = true;
       else
          hasStd = true;
@@ -5266,6 +5364,7 @@ BackgroundModelDialog.prototype.runAddedScale = function(scale)
          P.assign(bgmMgcInstanceOf(this.previews[0]));
          P.gradientScale = scale;
          P.autoScaleFactors = job.auto;
+         P.edgeCorrection = false;
          P.scaleFactorRK = 1.0;
          P.scaleFactorG = 1.0;
          P.scaleFactorB = 1.0;
@@ -5325,6 +5424,119 @@ BackgroundModelDialog.prototype.runAddedScale = function(scale)
    this.setBusy(false);
 };
 
+// The plain model an edge model belongs to: same scale and scale factors.
+// Key "<scale>/<a|s>".
+function bgmEdgeKey(P)
+{
+   return P.gradientScale + "/" + (P.autoScaleFactors ? "a" : "s");
+}
+
+// Edge row: values already made for the selected model's scale and factors
+// are greyed out (and unticked); Run needs at least one ticked value.
+BackgroundModelDialog.prototype.refreshEdge = function()
+{
+   var sel = bgmMgcInstanceOf(this.previews[this.selected]);
+   var key = bgmEdgeKey(sel);
+   var have = {};
+   for (var i = 0; i < this.previews.length; ++i)
+   {
+      var P = bgmMgcInstanceOf(this.previews[i]);
+      if (P.edgeCorrection && bgmEdgeKey(P) == key)
+         have[P.edgeAggressiveness] = this.previews[i].id;
+   }
+   var any = false;
+   for (var k = 0; k < this.edge_Checks.length; ++k)
+   {
+      var cb = this.edge_Checks[k];
+      var done = have[k + 1] !== undefined;
+      cb.enabled = !done;
+      if (done)
+         cb.checked = false;
+      if (cb.checked)
+         any = true;
+   }
+   this.edge_Label.toolTip = "<p>For the selected model: scale " + sel.gradientScale + ", " +
+      (sel.autoScaleFactors ? "automatic" : "1.0") + " scale factors.</p>";
+   this.edge_Button.enabled = any;
+};
+
+// Edge-corrected models for the selected model, one per aggressiveness in
+// list. Called from the wait loop (long runs outside a GUI event), like
+// runAddedScale. A failed run removes only its own preview.
+BackgroundModelDialog.prototype.runEdge = function(list)
+{
+   var win = this.win;
+   var img = win.mainView.image;
+   var base = this.previews[this.selected];
+   var B = bgmMgcInstanceOf(base);
+   var stem = "BM_" + B.gradientScale + (B.autoScaleFactors ? MGC_AUTO_SUFFIX : "");
+   var f0 = mgcFactorsOf(base, B);
+
+   this.setBusy(true);
+   CoreApplication.processEvents();
+   var added = 0;
+   for (var j = 0; j < list.length; ++j)
+   {
+      var aggr = list[j];
+      var id = stem + mgcEdgeSuffix(aggr);
+      for (var k = 1; win.previewById(id) != null && !win.previewById(id).isNull; ++k)
+         id = stem + mgcEdgeSuffix(aggr) + "_" + k;
+      var pv = null;
+      try
+      {
+         pv = win.createPreview(new Rect(0, 0, img.width, img.height), id);
+         var P = new MultiscaleGradientCorrection;
+         P.assign(B);
+         P.edgeCorrection = true;
+         P.edgeAggressiveness = aggr;
+         P.showGradientModel = true;
+
+         showPreview(win, pv);
+         win.zoomToOptimalFit();
+         CoreApplication.processEvents();
+
+         console.writeln("\n" + "-".repeat(80));
+         console.writeln("Edge correction - Processing: " + pv.id + "   (from " + base.id + ")");
+         console.writeln("Gradient Scale: " + P.gradientScale +
+            "   Scale factors: " + (P.autoScaleFactors ? "automatic" : "1.0") +
+            "   Edge correction: aggressiveness " + aggr);
+         console.writeln("-".repeat(80));
+         var t0 = Date.now();
+         if (!P.executeOn(pv))
+            throw new Error("MultiscaleGradientCorrection failed on " + pv.id);
+         var f = mgcReadFactors(P);
+         shMgcFactors[pv.id] = f;
+         mgcLogFactors(f);
+         if (f.auto && f.sf && f0.auto && f0.sf && !mgcSameFactors(f, f0))
+            console.warningln("   (automatic factors differ from " + base.id + ")");
+         console.writeln(pv.id + " completed in " + ((Date.now() - t0) / 1000).toFixed(1) + " s.");
+
+         this.previews.push(pv);
+         this.origStf[pv.id] = pv.stf;
+         this.addRadio(this.previews.length - 1);
+         ++added;
+      }
+      catch (e)
+      {
+         console.warningln("\u26a0  Edge correction " + aggr + " for " + base.id + " failed: " +
+            shErrorText(e));
+         if (pv != null && !pv.isNull)
+            win.deletePreview(pv);
+         if (shIsCancel(e))
+            break;
+      }
+   }
+   if (added > 0)
+   {
+      if (this.modelStretch_CheckBox.checked)
+         this.setModelStretch(true);
+      showPreview(win, this.previews[this.previews.length - 1]);
+      this.select(this.previews.length - 1, false);
+   }
+   this.adjustToContents();
+   this.setBusy(false);
+};
+
 // fromRadio: the user clicked a radio button -> show that preview too.
 BackgroundModelDialog.prototype.select = function(idx, fromRadio)
 {
@@ -5337,6 +5549,8 @@ BackgroundModelDialog.prototype.select = function(idx, fromRadio)
    if (this.corrected_CheckBox && this.corrected_CheckBox.checked &&
        this.corrShownId != this.previews[idx].id)
       this.pendingCorrected = true;
+   if (this.edge_Checks)
+      this.refreshEdge();
 };
 
 // Called from the wait loop: follow the preview tab the user switches to.
@@ -5476,6 +5690,13 @@ function chooseBackgroundModel(win)
          var s = dlg.pendingScale;
          dlg.pendingScale = 0;
          dlg.runAddedScale(s);
+         continue;
+      }
+      if (dlg.pendingEdge != null)
+      {
+         var list = dlg.pendingEdge;
+         dlg.pendingEdge = null;
+         dlg.runEdge(list);
          continue;
       }
       if (dlg.pendingCorrected)

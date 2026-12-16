@@ -19,6 +19,8 @@
 % pairing for v2.7.30, 2026-11-09.
 % Model record as property SpaceHunter:GradientModel (no FITS history) for
 % v2.7.32, 2026-11-17.
+% MGC edge correction in the model window (Edge correction 1/2/3, _E1-_E3
+% previews; _autoSF renamed _ASF) for v2.7.34, 2026-12-16.
 % ----------------------------------------------------------------------------
 
 \script {SH Lazy Workflow Part 1}
@@ -274,13 +276,17 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
                                       The same scale twice gives
                                       \c BM_1024_1 (as in +Previews). } }
          { {MGC with \lref scale_factors {Scale factors} \e Automatic}
-                                    { \c BM_768_autoSF, \c BM_1024_autoSF, ... }
+                                    { \c BM_768_ASF, \c BM_1024_ASF, ... }
          }
          { {MGC with \lref scale_factors {Scale factors} \e Both}
                                     { Two per scale: \c BM_768 and
-                                      \c BM_768_autoSF, \c BM_1024 and
-                                      \c BM_1024_autoSF, ... (8 previews for
+                                      \c BM_768_ASF, \c BM_1024 and
+                                      \c BM_1024_ASF, ... (8 previews for
                                       4 scales). } }
+         { {\lref edge_correction {Edge correction} in the model window}
+                                    { The selected model's name plus \c _E1,
+                                      \c _E2 or \c _E3 (the aggressiveness):
+                                      \c BM_2048_E2, \c BM_2048_ASF_E2. } }
          { {Previews run alone}     { \c Preview, \c Preview1, ... } }
          { {GC selected}            { GC creates its own \c GC_ and \c GC_1. } }
          { {DBE selected}           { No previews are created. } }
@@ -326,7 +332,7 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
          sides. \s {No} (the default) takes you back to the dialog to correct
          either side. \s {Yes} runs anyway, but MGC then doesn't try automatic
          scale factors: \e Automatic runs with 1.0 at once, and with \e Both
-         the \c _autoSF previews are removed.
+         the \c _ASF previews are removed.
 
          A dual-band filter set in SPFC with MGC Ha/OIII is not a mismatch.
          The script counts a set as dual-band when its red curve passes
@@ -370,9 +376,9 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
             { Automatic }   { MGC computes one factor per channel itself,
                               aiming for a model that contains no image
                               structure. About the same run time as
-                              Standard. Preview names end in \c _autoSF. }
+                              Standard. Preview names end in \c _ASF. }
             { Both (compare) } { Two previews per scale, \c BM_&lt;scale&gt; and
-                              \c BM_&lt;scale&gt;_autoSF, to compare in the model
+                              \c BM_&lt;scale&gt;_ASF, to compare in the model
                               window. The warning icon is a reminder that
                               this costs about 60&ndash;70\% more MGC time:
                               the MARS work is done once, but each scale is
@@ -386,7 +392,7 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
          are unsure, and decide in the model window.
 
          The automatic factors don't depend on the gradient scale, so they
-         are the same for every \c _autoSF preview. The console and the
+         are the same for every \c _ASF preview. The console and the
          model window show them together with their \e correlation: how
          clearly MGC could determine each factor. A factor with a correlation
          below 0.75 is marked &#9888; and is uncertain; compare it with the
@@ -395,9 +401,9 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
          If MGC rejects the automatic factors, the script doesn't try them
          again for the other scales (they would be the same). With
          \e Automatic, those previews run with 1.0 instead and lose their
-         \c _autoSF ending (\c BM_2048_autoSF becomes \c BM_2048), so the
+         \c _ASF ending (\c BM_2048_ASF becomes \c BM_2048), so the
          name always tells which factors were used. With \e Both, the failed
-         \c _autoSF previews are removed and the 1.0 previews remain.
+         \c _ASF previews are removed and the 1.0 previews remain.
       }
 
       \subsection { \label choose_model Step 4b --- Choose Background Model } {
@@ -444,13 +450,69 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
                               run MGC at another scale. It gets its own new
                               \c BM_ preview with the same settings and
                               appears in the list, ready to compare and
-                              apply. With \s {Both}, it adds the 1.0 and the
-                              \c _autoSF model. }
+                              apply. It adds one model of each kind in the
+                              list: with \s {Both}, the 1.0 and the
+                              \c _ASF model. Edge-corrected models are not
+                              repeated; make them with \s {Edge correction}
+                              for the model you choose. }
+            { Edge correction / Run MGC } { MGC edge correction for the
+                              selected model, see
+                              \lref edge_correction {Edge Correction} below. }
             { Remove background model previews after applying } { On by
                               default. }
             { Open MGC tool instead } { Opens the MGC tool with the selected
                               preview's settings, for manual testing. }
             { Close }       { Leaves the image unchanged. }
+         }
+
+         \subsection { \label edge_correction Edge Correction } {
+
+            MGC's edge correction reshapes the gradient model near the image
+            borders, where a large-scale model is least reliable. Most images
+            don't need it. Try it when the corrected image (\s {Show
+            corrected image}) still shows brighter or darker borders or
+            corners.
+
+            Choose the best scale and scale factors first. Then select that
+            model, tick one or more aggressiveness values and click
+            \s {Run MGC}. Each value makes a new model with the selected
+            model's settings, named like it plus \c _E1, \c _E2 or \c _E3,
+            for example \c BM_2048_ASF_E2. It appears in the list, ready to
+            compare and apply. Values already made for that model are greyed
+            out.
+
+            \definition {
+               { 1 } { Edge scale 1/2 of the gradient scale (scale 2048:
+                       1024 pixels). }
+               { 2 } { 1/2 and 1/4 (scale 2048: 1024 and 512 pixels); MGC's
+                       default. }
+               { 3 } { 1/2, 1/4 and 1/8 (scale 2048: 1024, 512 and 256
+                       pixels). }
+            }
+
+            Edge scales are never smaller than 128 pixels. A higher value
+            does not reach further into the image: it adds finer corrections
+            closer to the border. How far the correction reaches depends on
+            the gradient scale (about the outer half scale).
+
+            Each value is a full MGC run: MGC keeps the MARS reference in its
+            cache but redoes the large-scale extraction for every edge
+            setting, about 2.5 minutes at scale 2048 on a
+            12k&nbsp;&times;&nbsp;8k image. Edge correction works on MGC's
+            inputs (image and MARS reference) before the scale factors
+            combine them, so an edge model cannot be derived from the plain
+            one.
+
+            \note {
+               Tests on a 2&times; drizzled dual-band master, 2026-12-16: at
+               scale 2048 the edge correction changed the outer 10&ndash;15\%
+               of the image, at 3072 noticeably further in. Aggressiveness 3
+               did not reach further in than 2; it only added finer
+               corrections within the outer 5\%. Check that nebulosity near
+               the edges is not darkened.
+            }
+
+            If an edge run fails, only its preview is removed.
          }
       }
    }
