@@ -1,7 +1,7 @@
 #engine v8
 #feature-id SHLazyWorkflowPart2 : Space_Hunter > SH Lazy Workflow Part 2
 #feature-icon  @script_icons_dir/SH_WorkFlow2.svg
-#feature-info Space Hunter Lazy Workflow Part 2 v2.4.27<br/>\
+#feature-info Space Hunter Lazy Workflow Part 2 v2.4.29<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 2 v2.4.27
+// Space Hunter Lazy Workflow Part 2 v2.4.29
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -210,6 +210,12 @@
 // v2.4.27: MAS preview no longer copies the image's FITS keywords to its
 //       window (only the astrometric solution): assigning keywords takes
 //       ~0.12 s per keyword, minutes on old stacks with long HISTORY lists.
+// (v2.4.28 = the dropped MAS-window test build of 2026-11-18, not used.)
+// v2.4.29: Dialog in two columns (as Part 1 v2.7.37, Georg 2026-12-16: one
+//       column was too tall for a laptop): left BXT correct, Find
+//       Background, SPCC, AutoColor, Auto Display Stretch; right BXT full,
+//       MAS preview, SXT, StarNet2, MLDenoise, NXT (room for new steps).
+//       Help text, info line and buttons span both columns.
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -233,7 +239,7 @@ CoreApplication.ensureMinimumVersion(1, 9, 6);
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 2"
-#define SCRIPT_VERSION "v2.4.27"
+#define SCRIPT_VERSION "v2.4.29"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -2483,33 +2489,50 @@ var SpaceHunterDialog2 = class extends Dialog
    // Global Dialog Layout
    // =================================================================
 
+   // Two columns (v2.4.29): linear calibration and display stretch on the
+   // left, sharpening, stars and noise on the right. Each column ends in a stretch, so a collapsed
+   // section leaves its space at the bottom of that column only.
+   this.leftColumn_Sizer = new VerticalSizer;
+   this.leftColumn_Sizer.spacing = 6;
+   this.leftColumn_Sizer.add( this.bxtCorrect_Section );
+   this.leftColumn_Sizer.add( this.bxtCorrect_Control );
+   this.leftColumn_Sizer.add( this.background_Section );
+   this.leftColumn_Sizer.add( this.background_Control );
+   this.leftColumn_Sizer.add( this.spcc_Section );
+   this.leftColumn_Sizer.add( this.spcc_Control );
+   this.leftColumn_Sizer.add( this.autoColor_Section );
+   this.leftColumn_Sizer.add( this.autoColor_Control );
+   this.leftColumn_Sizer.add( this.autoSTF_Section );
+   this.leftColumn_Sizer.add( this.autoSTF_Control );
+   this.leftColumn_Sizer.addStretch();
+
+   this.rightColumn_Sizer = new VerticalSizer;
+   this.rightColumn_Sizer.spacing = 6;
+   this.rightColumn_Sizer.add( this.bxtFull_Section );
+   this.rightColumn_Sizer.add( this.bxtFull_Control );
+   this.rightColumn_Sizer.add( this.mas_Section );
+   this.rightColumn_Sizer.add( this.mas_Control );
+   this.rightColumn_Sizer.add( this.sxt_Section );
+   this.rightColumn_Sizer.add( this.sxt_Control );
+   this.rightColumn_Sizer.add( this.sn2_Section );
+   this.rightColumn_Sizer.add( this.sn2_Control );
+   this.rightColumn_Sizer.add( this.mldenoise_Section );
+   this.rightColumn_Sizer.add( this.mldenoise_Control );
+   this.rightColumn_Sizer.add( this.nxt_Section );
+   this.rightColumn_Sizer.add( this.nxt_Control );
+   this.rightColumn_Sizer.addStretch();
+
+   this.columns_Sizer = new HorizontalSizer;
+   this.columns_Sizer.spacing = 12;
+   this.columns_Sizer.add( this.leftColumn_Sizer, 50 );
+   this.columns_Sizer.add( this.rightColumn_Sizer, 50 );
+
    this.sizer = new VerticalSizer;
    this.sizer.margin = 8;
    this.sizer.spacing = 6;
    this.sizer.add( this.helpLabel );
    this.sizer.addSpacing( 4 );
-   this.sizer.add( this.bxtCorrect_Section );
-   this.sizer.add( this.bxtCorrect_Control );
-   this.sizer.add( this.background_Section );
-   this.sizer.add( this.background_Control );
-   this.sizer.add( this.spcc_Section );
-   this.sizer.add( this.spcc_Control );
-   this.sizer.add( this.autoColor_Section );
-   this.sizer.add( this.autoColor_Control );
-   this.sizer.add( this.autoSTF_Section );
-   this.sizer.add( this.autoSTF_Control );
-   this.sizer.add( this.bxtFull_Section );
-   this.sizer.add( this.bxtFull_Control );
-   this.sizer.add( this.mas_Section );
-   this.sizer.add( this.mas_Control );
-   this.sizer.add( this.sxt_Section );
-   this.sizer.add( this.sxt_Control );
-   this.sizer.add( this.sn2_Section );
-   this.sizer.add( this.sn2_Control );
-   this.sizer.add( this.mldenoise_Section );
-   this.sizer.add( this.mldenoise_Control );
-   this.sizer.add( this.nxt_Section );
-   this.sizer.add( this.nxt_Control );
+   this.sizer.add( this.columns_Sizer, 100 );
    this.sizer.addSpacing( 8 );
    this.sizer.add( this.info_Label );
    this.sizer.addSpacing( 8 );
@@ -2544,7 +2567,7 @@ var SpaceHunterDialog2 = class extends Dialog
 
    this.ensureLayoutUpdated();
    this.adjustToContents();
-   this.setMinWidth( 540 );
+   this.setMinWidth( 2*540 );
    this.setMinHeight();
    }
 }; // end class SpaceHunterDialog2
