@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.34<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.35<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.34
+// Space Hunter Lazy Workflow Part 1 v2.7.35
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -249,6 +249,9 @@
 //       Shorter preview names (8 tabs did not fit on a laptop): _autoSF ->
 //       _ASF (old _autoSF previews still recognised). Model descriptions,
 //       list rows and the applied-model record name the edge setting.
+// v2.7.35: Model panel list: edge models are listed right below their plain
+//       model, indented, in the order E1, E2, E3 (Georg 2026-12-16); the
+//       preview tabs keep the order they were made in.
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -480,7 +483,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.34"
+#define SCRIPT_VERSION "v2.7.35"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -5217,7 +5220,41 @@ BackgroundModelDialog.prototype.addRadio = function(idx)
          dlg.select(idx, true);
    };
    this.radios.push(rb);
-   this.radioSizer.add(rb);
+
+   // Display position (v2.7.35): an edge model goes right below its plain
+   // model (same scale and scale factors) and the edge models already
+   // there with a lower aggressiveness, indented; others at the end.
+   // this.rowKeys mirrors the rows of radioSizer.
+   if (!this.rowKeys)
+      this.rowKeys = [];
+   var key = { base: bgmEdgeKey(mgc), edge: mgc.edgeCorrection,
+               aggr: mgc.edgeCorrection ? mgc.edgeAggressiveness : 0 };
+   var pos = this.rowKeys.length;
+   if (key.edge)
+   {
+      var b = -1;
+      for (var i = 0; i < this.rowKeys.length; ++i)
+         if (!this.rowKeys[i].edge && this.rowKeys[i].base == key.base)
+         {
+            b = i;
+            break;
+         }
+      if (b >= 0)
+      {
+         pos = b + 1;
+         while (pos < this.rowKeys.length && this.rowKeys[pos].edge &&
+                this.rowKeys[pos].base == key.base && this.rowKeys[pos].aggr <= key.aggr)
+            ++pos;
+      }
+      var row = new HorizontalSizer;
+      row.addScaledSpacing(24);
+      row.add(rb);
+      row.addStretch();
+      this.radioSizer.insert(pos, row);
+   }
+   else
+      this.radioSizer.insert(pos, rb);
+   this.rowKeys.splice(pos, 0, key);
 };
 
 // Scales already run, from the previews' MGC steps.

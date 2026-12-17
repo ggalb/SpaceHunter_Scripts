@@ -477,9 +477,9 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
             model, tick one or more aggressiveness values and click
             \s {Run MGC}. Each value makes a new model with the selected
             model's settings, named like it plus \c _E1, \c _E2 or \c _E3,
-            for example \c BM_2048_ASF_E2. It appears in the list, ready to
-            compare and apply. Values already made for that model are greyed
-            out.
+            for example \c BM_2048_ASF_E2. It appears in the list right
+            below the selected model, indented, ready to compare and apply.
+            Values already made for that model are greyed out.
 
             \definition {
                { 1 } { Edge scale 1/2 of the gradient scale (scale 2048:
