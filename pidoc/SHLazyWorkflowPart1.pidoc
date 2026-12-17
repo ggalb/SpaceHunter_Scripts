@@ -20,7 +20,8 @@
 % Model record as property SpaceHunter:GradientModel (no FITS history) for
 % v2.7.32, 2026-11-17.
 % MGC edge correction in the model window (Edge correction 1/2/3, _E1-_E3
-% previews; _autoSF renamed _ASF) for v2.7.34, 2026-12-16.
+% previews; _autoSF renamed _ASF) for v2.7.34, 2026-12-16. Edge rows indented
+% (v2.7.35), Show uncorrected image (v2.7.36), 2026-12-16.
 % ----------------------------------------------------------------------------
 
 \script {SH Lazy Workflow Part 1}
@@ -446,6 +447,17 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
                               every model, so you can compare the results
                               directly. The window closes with the model
                               window and is never saved. }
+            { Show uncorrected image (same window and stretch) } { Display
+                              only, needs \s {Show corrected image}. Shows
+                              the image \e before correction in
+                              \c {SH_corrected_preview}, with the same
+                              stretch as the corrected models. Tick and
+                              untick it to see what the selected model
+                              removes. While the model window is open,
+                              PixInsight doesn't let you open the image
+                              itself, so this is the way to compare.
+                              Picking another model shows its result
+                              again. }
             { Add scale / Run MGC } { If none of the models is good enough,
                               run MGC at another scale. It gets its own new
                               \c BM_ preview with the same settings and

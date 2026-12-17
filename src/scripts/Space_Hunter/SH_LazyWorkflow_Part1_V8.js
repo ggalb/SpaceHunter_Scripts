@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.35<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.36<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.35
+// Space Hunter Lazy Workflow Part 1 v2.7.36
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -252,6 +252,12 @@
 // v2.7.35: Model panel list: edge models are listed right below their plain
 //       model, indented, in the order E1, E2, E3 (Georg 2026-12-16); the
 //       preview tabs keep the order they were made in.
+// v2.7.36: Model panel: "Show uncorrected image" below "Show corrected
+//       image" - SH_corrected_preview shows the image before correction,
+//       with the same stretch as the corrected models; unticking shows the
+//       selected model's result again (Georg 2026-12-16: the workspace is
+//       locked while the script runs, so the main view can't be opened to
+//       compare). Picking another model unticks it.
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -483,7 +489,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.35"
+#define SCRIPT_VERSION "v2.7.36"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -5139,13 +5145,31 @@ constructor(win, previews)
       "<p>The window is closed when the panel closes. It needs as much memory as the image.</p>";
    this.corrected_CheckBox.onCheck = function(checked)
    {
+      dlg.uncorrected_CheckBox.enabled = checked;
       if (checked)
          dlg.pendingCorrected = true;
       else
       {
+         dlg.uncorrected_CheckBox.checked = false;
          dlg.closeCorrected();
          dlg.win.bringToFront();
       }
+   };
+
+   // Display only (v2.7.36): the image before correction in the same
+   // window and with the same stretch, to switch back and forth.
+   this.uncorrected_CheckBox = new CheckBox(this);
+   this.uncorrected_CheckBox.text = "Show uncorrected image (same window and stretch)";
+   this.uncorrected_CheckBox.checked = false;
+   this.uncorrected_CheckBox.enabled = false;
+   this.uncorrected_CheckBox.toolTip = "<p>Display only - nothing is applied.</p>" +
+      "<p>Shows the image <b>before</b> correction in SH_corrected_preview, with the same " +
+      "stretch as the corrected models. Tick and untick it to see what the selected model " +
+      "removes. Picking another model shows that model's result again.</p>" +
+      "<p>Needs Show corrected image.</p>";
+   this.uncorrected_CheckBox.onCheck = function(checked)
+   {
+      dlg.pendingCorrected = true;
    };
 
    this.cleanUp_CheckBox = new CheckBox(this);
@@ -5181,6 +5205,7 @@ constructor(win, previews)
    this.sizer.add(this.scale_GroupBox);
    this.sizer.add(this.modelStretch_CheckBox);
    this.sizer.add(this.corrected_CheckBox);
+   this.sizer.add(this.uncorrected_CheckBox);
    this.sizer.add(addScaleSizer);
    this.sizer.add(edgeSizer);
    this.sizer.add(this.cleanUp_CheckBox);
@@ -5345,6 +5370,7 @@ BackgroundModelDialog.prototype.setBusy = function(busy)
    this.cleanUp_CheckBox.enabled = !busy;
    this.modelStretch_CheckBox.enabled = !busy;
    this.corrected_CheckBox.enabled = !busy;
+   this.uncorrected_CheckBox.enabled = !busy && this.corrected_CheckBox.checked;
    this.apply_Button.enabled = !busy;
    this.tool_Button.enabled = !busy;
    this.close_Button.enabled = !busy;
@@ -5577,6 +5603,8 @@ BackgroundModelDialog.prototype.runEdge = function(list)
 // fromRadio: the user clicked a radio button -> show that preview too.
 BackgroundModelDialog.prototype.select = function(idx, fromRadio)
 {
+   if (this.uncorrected_CheckBox && this.uncorrected_CheckBox.checked && idx != this.selected)
+      this.uncorrected_CheckBox.checked = false;
    this.selected = idx;
    if (!this.radios[idx].checked)
       this.radios[idx].checked = true;
@@ -5602,6 +5630,8 @@ BackgroundModelDialog.prototype.syncWithWindow = function()
    for (var i = 0; i < this.previews.length; ++i)
       if (this.previews[i].id == id)
       {
+         if (i != this.selected && this.uncorrected_CheckBox.checked)
+            this.uncorrected_CheckBox.checked = false;
          this.selected = i;
          this.radios[i].checked = true;
          if (this.corrected_CheckBox.checked && this.corrShownId != id)
@@ -5643,10 +5673,15 @@ BackgroundModelDialog.prototype.showCorrected = function()
                                      32, true, main.isColor, "SH_corrected_preview");
    var v = this.corrWin.mainView;
    var mgc = bgmMgcInstanceOf(pv);
+   // The uncorrected image uses the stretch of the corrected ones, so the
+   // first view is always a corrected one (it fixes that stretch).
+   var original = this.uncorrected_CheckBox.checked && this.corrStf != null;
    // 0xFFFFFFFF = UndoFlag_NoSwapFile: display only, no undo data needed.
    v.beginProcess(0xFFFFFFFF);
    var img = v.image;
-   if (mgc.showGradientModel)
+   if (original)
+      img.assign(main);
+   else if (mgc.showGradientModel)
    {
       var med = bgmChannelMedians(pv.image);
       img.assign(main);
@@ -5666,7 +5701,7 @@ BackgroundModelDialog.prototype.showCorrected = function()
    if (this.corrStf == null)
       this.corrStf = bgmCorrectedStf(img);
    v.stf = this.corrStf;
-   this.corrShownId = pv.id;
+   this.corrShownId = original ? "" : pv.id;
    if (first)
    {
       this.corrWin.show();
@@ -5674,8 +5709,11 @@ BackgroundModelDialog.prototype.showCorrected = function()
    }
    this.corrWin.bringToFront();
    this.bringToFront();
-   console.writeln("Corrected image with " + pv.id + " shown in " + v.id +
-      " (" + ((Date.now() - t0) / 1000).toFixed(1) + " s, display only).");
+   console.writeln((original ? "Uncorrected image" : "Corrected image with " + pv.id) +
+      " shown in " + v.id + " (" + ((Date.now() - t0) / 1000).toFixed(1) + " s, display only).");
+   // Uncorrected asked for before the stretch existed: show it next.
+   if (this.uncorrected_CheckBox.checked && !original)
+      this.pendingCorrected = true;
    CoreApplication.processEvents();
 };
 
