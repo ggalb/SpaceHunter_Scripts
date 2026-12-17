@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.36<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.37<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.36
+// Space Hunter Lazy Workflow Part 1 v2.7.37
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -258,6 +258,10 @@
 //       selected model's result again (Georg 2026-12-16: the workspace is
 //       locked while the script runs, so the main view can't be opened to
 //       compare). Picking another model unticks it.
+// v2.7.37: Dialog in two columns (Georg 2026-12-16: the single column was
+//       too tall for a laptop): left ImageSolve + SPFC (equipment,
+//       narrowband, separation), right Previews, MGC, GC, DBE. Help text,
+//       info line and buttons span both columns.
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -489,7 +493,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.36"
+#define SCRIPT_VERSION "v2.7.37"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -2990,23 +2994,40 @@ constructor()
    // Global Dialog Layout
    // =================================================================
 
+   // Two columns (v2.7.37): calibration on the left, gradient work on the
+   // right. Each column ends in a stretch, so a collapsed section leaves
+   // its space at the bottom of that column only.
+   this.leftColumn_Sizer = new VerticalSizer;
+   this.leftColumn_Sizer.spacing = 6;
+   this.leftColumn_Sizer.add( this.imageSolve_Section );
+   this.leftColumn_Sizer.add( this.imageSolve_Control );
+   this.leftColumn_Sizer.add( this.spfc_Section );
+   this.leftColumn_Sizer.add( this.spfc_Control );
+   this.leftColumn_Sizer.addStretch();
+
+   this.rightColumn_Sizer = new VerticalSizer;
+   this.rightColumn_Sizer.spacing = 6;
+   this.rightColumn_Sizer.add( this.previews_Section );
+   this.rightColumn_Sizer.add( this.previews_Control );
+   this.rightColumn_Sizer.add( this.mgc_Section );
+   this.rightColumn_Sizer.add( this.mgc_Control );
+   this.rightColumn_Sizer.add( this.gc_Section );
+   this.rightColumn_Sizer.add( this.gc_Control );
+   this.rightColumn_Sizer.add( this.dbe_Section );
+   this.rightColumn_Sizer.add( this.dbe_Control );
+   this.rightColumn_Sizer.addStretch();
+
+   this.columns_Sizer = new HorizontalSizer;
+   this.columns_Sizer.spacing = 12;
+   this.columns_Sizer.add( this.leftColumn_Sizer, 50 );
+   this.columns_Sizer.add( this.rightColumn_Sizer, 50 );
+
    this.sizer = new VerticalSizer;
    this.sizer.margin = 8;
    this.sizer.spacing = 6;
    this.sizer.add( this.helpLabel );
    this.sizer.addSpacing( 4 );
-   this.sizer.add( this.imageSolve_Section );
-   this.sizer.add( this.imageSolve_Control );
-   this.sizer.add( this.spfc_Section );
-   this.sizer.add( this.spfc_Control );
-   this.sizer.add( this.previews_Section );
-   this.sizer.add( this.previews_Control );
-   this.sizer.add( this.mgc_Section );
-   this.sizer.add( this.mgc_Control );
-   this.sizer.add( this.gc_Section );
-   this.sizer.add( this.gc_Control );
-   this.sizer.add( this.dbe_Section );
-   this.sizer.add( this.dbe_Control );
+   this.sizer.add( this.columns_Sizer, 100 );
    this.sizer.addSpacing( 4 );
    this.sizer.add( this.info_Label );
    this.sizer.addSpacing( 8 );
@@ -3026,7 +3047,7 @@ constructor()
    // Size the dialog
    this.ensureLayoutUpdated();
    this.adjustToContents();
-   this.setMinWidth( 540 );
+   this.setMinWidth( 2*540 );
    this.setMinHeight();
 }
 
