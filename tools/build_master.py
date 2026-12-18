@@ -34,8 +34,8 @@ import sys
 
 # Release line: v0.3.x-test until the first PI push = v1.0.0 (2026-11-18).
 # Internal line: stays below v1 for good (never mixed up with a release).
-MASTER_VERSION = "v1.0.1"
-INTERNAL_VERSION = "v0.3.7-internal"
+MASTER_VERSION = "v1.0.8"
+INTERNAL_VERSION = "v0.3.14-internal"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)

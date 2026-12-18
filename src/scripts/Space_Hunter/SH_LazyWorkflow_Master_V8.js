@@ -2,9 +2,9 @@
 
 #feature-id SHLazyWorkflowMaster : Space_Hunter > SH Lazy Workflow Master
 #feature-icon  @script_icons_dir/SH_Master.svg
-#feature-info Space Hunter Lazy Workflow Master v1.0.1<br/>\
+#feature-info Space Hunter Lazy Workflow Master v1.0.8<br/>\
    <br/>\
-   Runs SH Lazy Workflow Part 1 (v2.7.33) and Part 2 (v2.4.27) as one workflow.<br/>\
+   Runs SH Lazy Workflow Part 1 (v2.7.40) and Part 2 (v2.4.31) as one workflow.<br/>\
    Part 2 continues right after a background model or GC result is applied<br/>\
    in Part 1's chooser panel. Stops after opening DBE, and picks up where<br/>\
    the image was left (re-run marks and History Explorer).<br/>\
@@ -13,13 +13,13 @@
    AutoColor.js Copyright &copy; 2016 Hartmut V. Bornemann. Used with written permission.
 
 // ============================================================
-// Space Hunter Lazy Workflow Master v1.0.1
+// Space Hunter Lazy Workflow Master v1.0.8
 //
 // GENERATED FILE - DO NOT EDIT. Built by build_master.py from:
-//   SH_LazyWorkflow_Part1_V8.js v2.7.33  (sha1 66c032d234d93e96a791b79cab7e0deb2b846112)
-//   SH_LazyWorkflow_Part2_V8.js v2.4.27  (sha1 da13c5e611c794b08a62f760296de039cf8ddb9a)
+//   SH_LazyWorkflow_Part1_V8.js v2.7.40  (sha1 9feb44002a813768a146257ec4b3d47ac285587c)
+//   SH_LazyWorkflow_Part2_V8.js v2.4.31  (sha1 ea51747496d4d409d60b82d4c2bbea66cde048af)
 //   source folder: src/scripts/Space_Hunter
-//   built 2026-12-09
+//   built 2026-12-18
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // All acknowledgments of Part 1 and Part 2 apply (see their headers,
@@ -60,6 +60,21 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.8:  Built on Part 1 v2.7.40 (GC result panel: Show uncorrected image).
+// v1.0.7:  Built on Part 2 v2.4.31 (Auto Display Stretch info line).
+// v1.0.6:  Built on Part 2 v2.4.30 (AutoColor section info line).
+// v1.0.5:  Start dialog: WBPP note in Georg's wording, own row with a
+//          warning icon. Built on Part 1 v2.7.39 (WBPP warning above the
+//          gradient sections).
+// v1.0.4:  Start dialog: Part 1 + Part 2 starts after Apply or Continue; note
+//          that WBPP may already have corrected the gradient (Georg 2026-12-17).
+// v1.0.3:  Built on Part 1 v2.7.38: model panel and GC result panel show
+//          "Continue without correction" -> Part 2 runs without a gradient
+//          step (Close still stops before Part 2). MGC section notes that
+//          WBPP may already have corrected the gradient.
+// v1.0.2:  Built on Part 1 v2.7.37 / Part 2 v2.4.29: MGC edge correction
+//          in the model panel (_E1-_E3, indented under their model), _ASF
+//          names, Show uncorrected image, both dialogs in two columns.
 // v1.0.1:  ImageSolver engine included from the signed PJSR library
 //          <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723):
 //          ImageSolver updates no longer invalidate the signature.
@@ -98,7 +113,7 @@
 CoreApplication.ensureMinimumVersion(1, 9, 6);
 
 #define SHM_NAME    "Space Hunter Lazy Workflow Master"
-#define SHM_VERSION "v1.0.1"
+#define SHM_VERSION "v1.0.8"
 // Manual folder = MENU name (Dialog.browseScriptDocumentation), not the ID.
 var SHM_DOC_NAME = "SH Lazy Workflow Master";
 
@@ -121,13 +136,13 @@ function shmPrefixedParameters(P, prefix)
 
 
 // ############################################################
-// PART 2 - SH Lazy Workflow Part 2 v2.4.27 (unchanged copy)
+// PART 2 - SH Lazy Workflow Part 2 v2.4.31 (unchanged copy)
 // ############################################################
 var SHM_Part2 = (function(PIParameters) {
 var Parameters = shmPrefixedParameters(PIParameters, "P2_");
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 2 v2.4.27
+// Space Hunter Lazy Workflow Part 2 v2.4.31
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -320,6 +335,16 @@ var Parameters = shmPrefixedParameters(PIParameters, "P2_");
 // v2.4.27: MAS preview no longer copies the image's FITS keywords to its
 //       window (only the astrometric solution): assigning keywords takes
 //       ~0.12 s per keyword, minutes on old stacks with long HISTORY lists.
+// (v2.4.28 = the dropped MAS-window test build of 2026-11-18, not used.)
+// v2.4.29: Dialog in two columns (as Part 1 v2.7.37, Georg 2026-12-16: one
+//       column was too tall for a laptop): left BXT correct, Find
+//       Background, SPCC, AutoColor, Auto Display Stretch; right BXT full,
+//       MAS preview, SXT, StarNet2, MLDenoise, NXT (room for new steps).
+//       Help text, info line and buttons span both columns.
+// v2.4.30: AutoColor section gets an info line - expanded it showed only
+//       an empty gap (no controls) (Georg 2026-12-17).
+// v2.4.31: Same for Auto Display Stretch, the last section without
+//       content (Georg 2026-12-17).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -343,7 +368,7 @@ CoreApplication.ensureMinimumVersion(1, 9, 6);
 // ============================================================
 
 #define P2_SCRIPT_NAME    "Space Hunter Lazy Workflow Part 2"
-#define P2_SCRIPT_VERSION "v2.4.27"
+#define P2_SCRIPT_VERSION "v2.4.31"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -1742,6 +1767,14 @@ var SpaceHunterDialog2 = class extends Dialog
    this.autoColor_Control.sizer = new VerticalSizer;
    this.autoColor_Control.sizer.margin = 6;
    this.autoColor_Control.sizer.spacing = 4;
+   // v2.4.30: no settings of its own - an info line instead of an empty gap.
+   this.autoColor_Info_Label = new Label( this );
+   this.autoColor_Info_Label.useRichText = true;
+   this.autoColor_Info_Label.wordWrapping = true;
+   this.autoColor_Info_Label.text = "<p>Runs AutoColor (background neutralization + color " +
+      "calibration in one step) instead of Find Background + SPCC. Based on AutoColor by " +
+      "Hartmut V. Bornemann, used with permission.</p>";
+   this.autoColor_Control.sizer.add( this.autoColor_Info_Label );
 
    this.autoColor_Section = new SectionBar( this, "AutoColor (Background Neutralization + Color Calibration)" );
    this.autoColor_Section.setSection( this.autoColor_Control );
@@ -1779,6 +1812,15 @@ var SpaceHunterDialog2 = class extends Dialog
    this.autoSTF_Control = new Control( this );
    this.autoSTF_Control.sizer = new VerticalSizer;
    this.autoSTF_Control.sizer.margin = 6;
+   // v2.4.31: no settings of its own - an info line instead of an empty gap.
+   this.autoSTF_Info_Label = new Label( this );
+   this.autoSTF_Info_Label.useRichText = true;
+   this.autoSTF_Info_Label.wordWrapping = true;
+   this.autoSTF_Info_Label.text = "<p>Sets PixInsight's screen stretch (STF, AutoSTF method) on the " +
+      "linear image after color calibration. Display only: the pixels are not changed. Linked " +
+      "after SPCC to keep the calibrated color, unlinked otherwise; sky statistics from the " +
+      "Background preview when present.</p>";
+   this.autoSTF_Control.sizer.add( this.autoSTF_Info_Label );
 
    this.autoSTF_Section = new SectionBar( this, "Auto Display Stretch (linked/unlinked)" );
    this.autoSTF_Section.setSection( this.autoSTF_Control );
@@ -2593,33 +2635,50 @@ var SpaceHunterDialog2 = class extends Dialog
    // Global Dialog Layout
    // =================================================================
 
+   // Two columns (v2.4.29): linear calibration and display stretch on the
+   // left, sharpening, stars and noise on the right. Each column ends in a stretch, so a collapsed
+   // section leaves its space at the bottom of that column only.
+   this.leftColumn_Sizer = new VerticalSizer;
+   this.leftColumn_Sizer.spacing = 6;
+   this.leftColumn_Sizer.add( this.bxtCorrect_Section );
+   this.leftColumn_Sizer.add( this.bxtCorrect_Control );
+   this.leftColumn_Sizer.add( this.background_Section );
+   this.leftColumn_Sizer.add( this.background_Control );
+   this.leftColumn_Sizer.add( this.spcc_Section );
+   this.leftColumn_Sizer.add( this.spcc_Control );
+   this.leftColumn_Sizer.add( this.autoColor_Section );
+   this.leftColumn_Sizer.add( this.autoColor_Control );
+   this.leftColumn_Sizer.add( this.autoSTF_Section );
+   this.leftColumn_Sizer.add( this.autoSTF_Control );
+   this.leftColumn_Sizer.addStretch();
+
+   this.rightColumn_Sizer = new VerticalSizer;
+   this.rightColumn_Sizer.spacing = 6;
+   this.rightColumn_Sizer.add( this.bxtFull_Section );
+   this.rightColumn_Sizer.add( this.bxtFull_Control );
+   this.rightColumn_Sizer.add( this.mas_Section );
+   this.rightColumn_Sizer.add( this.mas_Control );
+   this.rightColumn_Sizer.add( this.sxt_Section );
+   this.rightColumn_Sizer.add( this.sxt_Control );
+   this.rightColumn_Sizer.add( this.sn2_Section );
+   this.rightColumn_Sizer.add( this.sn2_Control );
+   this.rightColumn_Sizer.add( this.mldenoise_Section );
+   this.rightColumn_Sizer.add( this.mldenoise_Control );
+   this.rightColumn_Sizer.add( this.nxt_Section );
+   this.rightColumn_Sizer.add( this.nxt_Control );
+   this.rightColumn_Sizer.addStretch();
+
+   this.columns_Sizer = new HorizontalSizer;
+   this.columns_Sizer.spacing = 12;
+   this.columns_Sizer.add( this.leftColumn_Sizer, 50 );
+   this.columns_Sizer.add( this.rightColumn_Sizer, 50 );
+
    this.sizer = new VerticalSizer;
    this.sizer.margin = 8;
    this.sizer.spacing = 6;
    this.sizer.add( this.helpLabel );
    this.sizer.addSpacing( 4 );
-   this.sizer.add( this.bxtCorrect_Section );
-   this.sizer.add( this.bxtCorrect_Control );
-   this.sizer.add( this.background_Section );
-   this.sizer.add( this.background_Control );
-   this.sizer.add( this.spcc_Section );
-   this.sizer.add( this.spcc_Control );
-   this.sizer.add( this.autoColor_Section );
-   this.sizer.add( this.autoColor_Control );
-   this.sizer.add( this.autoSTF_Section );
-   this.sizer.add( this.autoSTF_Control );
-   this.sizer.add( this.bxtFull_Section );
-   this.sizer.add( this.bxtFull_Control );
-   this.sizer.add( this.mas_Section );
-   this.sizer.add( this.mas_Control );
-   this.sizer.add( this.sxt_Section );
-   this.sizer.add( this.sxt_Control );
-   this.sizer.add( this.sn2_Section );
-   this.sizer.add( this.sn2_Control );
-   this.sizer.add( this.mldenoise_Section );
-   this.sizer.add( this.mldenoise_Control );
-   this.sizer.add( this.nxt_Section );
-   this.sizer.add( this.nxt_Control );
+   this.sizer.add( this.columns_Sizer, 100 );
    this.sizer.addSpacing( 8 );
    this.sizer.add( this.info_Label );
    this.sizer.addSpacing( 8 );
@@ -2654,7 +2713,7 @@ var SpaceHunterDialog2 = class extends Dialog
 
    this.ensureLayoutUpdated();
    this.adjustToContents();
-   this.setMinWidth( 540 );
+   this.setMinWidth( 2*540 );
    this.setMinHeight();
    }
 }; // end class SpaceHunterDialog2
@@ -5423,13 +5482,13 @@ return {
 /* beautify ignore:end */
 
 // ############################################################
-// PART 1 - SH Lazy Workflow Part 1 v2.7.33 (unchanged copy)
+// PART 1 - SH Lazy Workflow Part 1 v2.7.40 (unchanged copy)
 // ############################################################
 var SHM_Part1 = (function(PIParameters) {
 var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.33
+// Space Hunter Lazy Workflow Part 1 v2.7.40
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -5649,6 +5708,46 @@ var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 //       <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723) instead
 //       of src/scripts/ImageSolver/ImageSolver.js: PI's ImageSolver updates
 //       no longer invalidate this script's signature. Requires build 1723+.
+// v2.7.34: MGC edge correction (MGC 1.9.6 edgeCorrection /
+//       edgeAggressiveness), in the model panel only: "Edge correction for
+//       the selected model: [1] [2] [3] Run" makes BM_<scale>[_ASF]_E<n> with
+//       the selected model's settings, to compare in the list and with Show
+//       corrected image. Not in the main dialog (Georg 2026-12-16: pick the
+//       scale and scale factors first, then try edge correction only where
+//       it matters). Each aggressiveness is a full MGC run (~2.5 min at 2048
+//       on 12438x8264, test 2026-12-16: MGC caches the MARS reference but
+//       redoes the large-scale extraction for every edge setting).
+//       Shorter preview names (8 tabs did not fit on a laptop): _autoSF ->
+//       _ASF (old _autoSF previews still recognised). Model descriptions,
+//       list rows and the applied-model record name the edge setting.
+// v2.7.35: Model panel list: edge models are listed right below their plain
+//       model, indented, in the order E1, E2, E3 (Georg 2026-12-16); the
+//       preview tabs keep the order they were made in.
+// v2.7.36: Model panel: "Show uncorrected image" below "Show corrected
+//       image" - SH_corrected_preview shows the image before correction,
+//       with the same stretch as the corrected models; unticking shows the
+//       selected model's result again (Georg 2026-12-16: the workspace is
+//       locked while the script runs, so the main view can't be opened to
+//       compare). Picking another model unticks it.
+// v2.7.37: Dialog in two columns (Georg 2026-12-16: the single column was
+//       too tall for a laptop): left ImageSolve + SPFC (equipment,
+//       narrowband, separation), right Previews, MGC, GC, DBE. Help text,
+//       info line and buttons span both columns.
+// v2.7.38: MGC section note: WBPP may already have corrected the gradient
+//       (Local Normalization -> gradient correction); a second correction
+//       can remove faint nebulosity. Model panel and GC result panel get a
+//       "Continue without correction" button, shown only when the Master
+//       runs Part 1 (Georg 2026-12-17: Close stopped the Master before
+//       Part 2). In Part 1 alone Close does the same, so no extra button.
+// v2.7.39: WBPP note in Georg's wording, with a warning icon, moved from the
+//       MGC section to the top of the right column: it concerns every
+//       gradient step (MGC, GC, DBE), not only MGC (Georg 2026-12-17).
+// v2.7.40: GC result panel: "Show uncorrected image (same stretch)" as in
+//       the model panel - shows the main view (still uncorrected; the GC
+//       previews are full-frame) with the selected preview's stretch; the
+//       main view's own stretch comes back when it is unticked, another
+//       result is picked, Show gradient models is ticked or the panel
+//       closes (Georg 2026-12-17).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -5876,7 +5975,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define P1_SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define P1_SCRIPT_VERSION "v2.7.33"
+#define P1_SCRIPT_VERSION "v2.7.40"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -6011,7 +6110,27 @@ var DEFAULT_GRADIENT_SCALES = [768, 1024, 2048, 3072];
 var MGC_SCALE_MODES = ["standard", "auto", "both"];
 var MGC_SCALE_MODE_LABELS = ["Standard (1.0)", "Automatic", "Both (compare)"];
 var MGC_LOW_CORRELATION = 0.75;
-var MGC_AUTO_SUFFIX = "_autoSF";
+var MGC_AUTO_SUFFIX = "_ASF";
+// Until v2.7.33: still recognised on previews made by older versions.
+var MGC_AUTO_SUFFIX_OLD = "_autoSF";
+
+// Position and length of the automatic-factors suffix in a preview id
+// ({k: -1} if none).
+function mgcAutoSuffixAt(id)
+{
+   var k = id.indexOf(MGC_AUTO_SUFFIX_OLD);
+   if (k >= 0)
+      return { k: k, len: MGC_AUTO_SUFFIX_OLD.length };
+   var m = /_ASF(?=_|$)/.exec(id);
+   return m ? { k: m.index, len: MGC_AUTO_SUFFIX.length } : { k: -1, len: 0 };
+}
+
+// Edge-corrected models (v2.7.34, model panel): _E + aggressiveness, e.g.
+// BM_2048_E2, BM_2048_ASF_E2.
+function mgcEdgeSuffix(aggr)
+{
+   return "_E" + aggr;
+}
 
 // MARS filters offered for MGC (dialog order)
 var MGC_FILTERS = ["L", "R", "G", "B", "Ha", "OIII", "SII", "IR"];
@@ -7828,7 +7947,7 @@ constructor()
       "<p><b>Automatic:</b> MGC computes one factor per channel so that no image structure " +
       "survives in the model. Often removes less nebula signal; image-dependent, not always better. " +
       "About the same time as Standard.</p>" +
-      "<p><b>Both:</b> two previews per scale (BM_&lt;scale&gt; and BM_&lt;scale&gt;_autoSF) " +
+      "<p><b>Both:</b> two previews per scale (BM_&lt;scale&gt; and BM_&lt;scale&gt;_ASF) " +
       "to compare in the model panel. MGC runs twice per scale.</p>" +
       "<p>The model panel shows the factors and their correlation; channels with " +
       "correlation below " + MGC_LOW_CORRELATION.toFixed(2) + " are flagged.</p>";
@@ -8357,23 +8476,64 @@ constructor()
    // Global Dialog Layout
    // =================================================================
 
+   // Two columns (v2.7.37): calibration on the left, gradient work on the
+   // right. Each column ends in a stretch, so a collapsed section leaves
+   // its space at the bottom of that column only.
+   this.leftColumn_Sizer = new VerticalSizer;
+   this.leftColumn_Sizer.spacing = 6;
+   this.leftColumn_Sizer.add( this.imageSolve_Section );
+   this.leftColumn_Sizer.add( this.imageSolve_Control );
+   this.leftColumn_Sizer.add( this.spfc_Section );
+   this.leftColumn_Sizer.add( this.spfc_Control );
+   this.leftColumn_Sizer.addStretch();
+
+   // v2.7.39: WBPP can correct gradients too (masters carry no mark of it);
+   // concerns MGC, GC and DBE alike, so it sits above all three.
+   this.wbppWarning_Icon = new ToolButton( this );
+   this.wbppWarning_Icon.icon = this.scaledResource( ":/messages/warning.png" );
+   this.wbppWarning_Icon.setScaledFixedSize( 20, 20 );
+   this.wbpp_Label = new Label( this );
+   this.wbpp_Label.wordWrapping = true;
+   this.wbpp_Label.useRichText = true;
+   this.wbpp_Label.text = "If gradient correction in WBPP's Local Normalization was enabled during stacking, " +
+      "a gradient correction has already been applied. A second correction is often not " +
+      "needed and can remove faint nebulosity.";
+   this.wbpp_Label.toolTip = this.wbppWarning_Icon.toolTip =
+      "<p>WBPP's Local Normalization can run a gradient correction (MGC) on its " +
+      "reference frame; every frame, and so the master light, inherits it. The master " +
+      "does not record this, so the script cannot detect it.</p>" +
+      "<p>If you correct gradients here, turn WBPP's gradient correction off. If WBPP " +
+      "already did it, compare the models with <i>Show uncorrected image</i> in the " +
+      "model panel before you apply one.</p>";
+   this.wbpp_Sizer = new HorizontalSizer;
+   this.wbpp_Sizer.spacing = 6;
+   this.wbpp_Sizer.add( this.wbppWarning_Icon );
+   this.wbpp_Sizer.add( this.wbpp_Label, 100 );
+
+   this.rightColumn_Sizer = new VerticalSizer;
+   this.rightColumn_Sizer.spacing = 6;
+   this.rightColumn_Sizer.add( this.wbpp_Sizer );
+   this.rightColumn_Sizer.add( this.previews_Section );
+   this.rightColumn_Sizer.add( this.previews_Control );
+   this.rightColumn_Sizer.add( this.mgc_Section );
+   this.rightColumn_Sizer.add( this.mgc_Control );
+   this.rightColumn_Sizer.add( this.gc_Section );
+   this.rightColumn_Sizer.add( this.gc_Control );
+   this.rightColumn_Sizer.add( this.dbe_Section );
+   this.rightColumn_Sizer.add( this.dbe_Control );
+   this.rightColumn_Sizer.addStretch();
+
+   this.columns_Sizer = new HorizontalSizer;
+   this.columns_Sizer.spacing = 12;
+   this.columns_Sizer.add( this.leftColumn_Sizer, 50 );
+   this.columns_Sizer.add( this.rightColumn_Sizer, 50 );
+
    this.sizer = new VerticalSizer;
    this.sizer.margin = 8;
    this.sizer.spacing = 6;
    this.sizer.add( this.helpLabel );
    this.sizer.addSpacing( 4 );
-   this.sizer.add( this.imageSolve_Section );
-   this.sizer.add( this.imageSolve_Control );
-   this.sizer.add( this.spfc_Section );
-   this.sizer.add( this.spfc_Control );
-   this.sizer.add( this.previews_Section );
-   this.sizer.add( this.previews_Control );
-   this.sizer.add( this.mgc_Section );
-   this.sizer.add( this.mgc_Control );
-   this.sizer.add( this.gc_Section );
-   this.sizer.add( this.gc_Control );
-   this.sizer.add( this.dbe_Section );
-   this.sizer.add( this.dbe_Control );
+   this.sizer.add( this.columns_Sizer, 100 );
    this.sizer.addSpacing( 4 );
    this.sizer.add( this.info_Label );
    this.sizer.addSpacing( 8 );
@@ -8393,7 +8553,7 @@ constructor()
    // Size the dialog
    this.ensureLayoutUpdated();
    this.adjustToContents();
-   this.setMinWidth( 540 );
+   this.setMinWidth( 2*540 );
    this.setMinHeight();
 }
 
@@ -9671,7 +9831,7 @@ function runMGCOnPreviews()
 
       // MGC rejects automatic factors outside [0.1, 10] (e.g. narrowband
       // SPFC against broadband MARS filters). Then: in Both mode skip only
-      // this _autoSF preview (its 1.0 partner still runs); in Auto mode
+      // this _ASF preview (its 1.0 partner still runs); in Auto mode
       // retry this preview with 1.0. Any other failure stops MGC as before
       // (GC fallback). The factors don't depend on the gradient scale, so
       // after one rejection the other automatic runs are not tried again
@@ -9751,15 +9911,15 @@ function shRenameText(oldId, newId)
    return (oldId == newId) ? newId : oldId + " \u2192 " + newId;
 }
 
-// Rename BM_<scale>_autoSF to BM_<scale> when it runs with 1.0 instead. Kept
+// Rename BM_<scale>_ASF (or old _autoSF) to BM_<scale> when it runs with 1.0 instead. Kept
 // as is when that name is taken. Returns the preview's id.
 function shDropAutoSuffix(win, preview)
 {
    var id = preview.id;
-   var k = id.indexOf(MGC_AUTO_SUFFIX);
-   if (k < 0)
+   var at = mgcAutoSuffixAt(id);
+   if (at.k < 0)
       return id;
-   var newId = id.substring(0, k) + id.substring(k + MGC_AUTO_SUFFIX.length);
+   var newId = id.substring(0, at.k) + id.substring(at.k + at.len);
    try {
       var taken = win.previewById(newId);      // View, or null when free
       if (taken == null || taken.isNull)
@@ -9774,7 +9934,7 @@ function shDropAutoSuffix(win, preview)
 // made the previews (per scale the automatic run first: the run after it at
 // the same scale reuses more of MGC's cache, test 2026-11-01), else the
 // window's first numPreviews previews with the dialog's scales; in Both mode
-// a preview named *_autoSF* there gets the automatic factors.
+// a preview named *_ASF* (or old *_autoSF*) there gets the automatic factors.
 function mgcRunOrder(previews)
 {
    var byId = {};
@@ -9803,7 +9963,7 @@ function mgcRunOrder(previews)
       runs.push({
          preview: previews[i],
          scale: WorkflowParameters.getGradientScale(i),
-         auto: mode == "auto" || (mode == "both" && previews[i].id.indexOf(MGC_AUTO_SUFFIX) >= 0)
+         auto: mode == "auto" || (mode == "both" && mgcAutoSuffixAt(previews[i].id).k >= 0)
       });
    return runs;
 }
@@ -10229,7 +10389,8 @@ function bgmDescribe(P)
           ", modelSmoothness " + P.modelSmoothness.toFixed(2) +
           ", MARS filters " + P.grayMARSFilter + "/" + P.redMARSFilter + "/" +
           P.greenMARSFilter + "/" + P.blueMARSFilter +
-          ", scale factors " + (P.autoScaleFactors ? "automatic" : "1.0");
+          ", scale factors " + (P.autoScaleFactors ? "automatic" : "1.0") +
+          ", edge correction " + (P.edgeCorrection ? "aggressiveness " + P.edgeAggressiveness : "off");
 }
 
 // Which model / GC result the gradient correction was made with (v2.7.32):
@@ -10341,7 +10502,8 @@ function bgmApply(win, preview, previews, removePreviews)
    // Leave a trace in the image's metadata of which model was used.
    shSetGradientRecord(win.mainView,
       "MGC gradient model from preview " + preview.id + " (scale " + mgc.gradientScale +
-      ", " + factorsText.split(" / ").join("/") + ")");
+      ", " + factorsText.split(" / ").join("/") +
+      (mgc.edgeCorrection ? ", edge correction " + mgc.edgeAggressiveness : "") + ")");
 
    if (removePreviews)
    {
@@ -10352,6 +10514,25 @@ function bgmApply(win, preview, previews, removePreviews)
 
    win.currentView = win.mainView;
    console.writeln("✔ Background model applied in " + ((Date.now() - t0) / 1000).toFixed(2) + " s.\n");
+}
+
+// v2.7.38: set by the Master only - the model / GC panels then show
+// "Continue without correction" (Part 2 runs without a gradient step);
+// shGradientSkipped records that it was clicked.
+var shContinueButton = false;
+var shGradientSkipped = false;
+
+function shAddContinueButton(dlg, sizer, what)
+{
+   if (!shContinueButton)
+      return;
+   dlg.continue_Button = new PushButton(dlg);
+   dlg.continue_Button.text = "Continue without correction";
+   dlg.continue_Button.toolTip = "<p>Apply no " + what + " and go on with Part 2 " +
+      "(e.g. when WBPP already corrected the gradient).</p>" +
+      "<p>Close instead stops the Master before Part 2.</p>";
+   dlg.continue_Button.onClick = function() { dlg.choice = "skip"; dlg.hide(); };
+   sizer.add(dlg.continue_Button);
 }
 
 var BackgroundModelDialog = class extends Dialog {
@@ -10366,6 +10547,7 @@ constructor(win, previews)
    this.selected = 0;
    this.lastSeenViewId = "";
    this.pendingScale = 0;       // set by "Run MGC", handled by the wait loop
+   this.pendingEdge = null;     // aggressiveness list set by edge "Run", handled by the wait loop
    this.pendingCorrected = false; // corrected view to (re)compute, handled by the wait loop
    this.corrWin = null;         // the one SH_corrected_preview window
    this.corrStf = null;         // its stretch, computed once, kept for every model
@@ -10426,6 +10608,56 @@ constructor(win, previews)
    this.addScaleValues = [];
    this.refreshAddScale();
 
+   // Edge correction for the selected model (v2.7.34): one MGC run per
+   // ticked aggressiveness, each on a new preview <model>_E<n>.
+   this.edge_Label = new Label(this);
+   this.edge_Label.text = "Edge correction:";
+   this.edge_Label.textAlignment = TextAlignment.Right | TextAlignment.VertCenter;
+   this.edge_Label.setFixedWidth(this.font.width(this.edge_Label.text + "M"));
+   this.addScale_Label.setFixedWidth(this.font.width(this.edge_Label.text + "M"));
+   var edgeTips = ["1/2 of the gradient scale (scale 2048: 1024 px)",
+                   "1/2 and 1/4 (scale 2048: 1024, 512 px) - MGC's default",
+                   "1/2, 1/4 and 1/8 (scale 2048: 1024, 512, 256 px)"];
+   this.edge_Checks = [];
+   for (var a = 1; a <= 3; ++a)
+   {
+      var cb = new CheckBox(this);
+      cb.text = a.toString();
+      cb.checked = false;
+      cb.toolTip = "<p>Aggressiveness " + a + ": edge scales " + edgeTips[a - 1] +
+         ", never below 128 px.</p>";
+      cb.onCheck = function() { dlg.refreshEdge(); };
+      this.edge_Checks.push(cb);
+   }
+   this.edge_Button = new PushButton(this);
+   this.edge_Button.text = "Run MGC";
+   this.edge_Button.toolTip = "<p>MGC edge correction for the <b>selected</b> model: one new " +
+      "model per ticked aggressiveness, with the selected model's scale and scale factors, " +
+      "named like it plus _E1, _E2 or _E3. Compare them in the list and with Show corrected " +
+      "image.</p>" +
+      "<p>Edge correction reshapes the model near the image borders. Try it when the " +
+      "corrected image still shows brighter or darker borders or corners. A higher value " +
+      "does not reach further in; it adds finer corrections close to the border - check " +
+      "that nebulosity there is not darkened.</p>" +
+      "<p>Each value is a full MGC run (about 2.5 min at scale 2048 on a 12k x 8k image).</p>";
+   this.edge_Button.onClick = function()
+   {
+      var list = [];
+      for (var k = 0; k < dlg.edge_Checks.length; ++k)
+         if (dlg.edge_Checks[k].checked && dlg.edge_Checks[k].enabled)
+            list.push(k + 1);
+      if (list.length > 0)
+         dlg.pendingEdge = list;
+   };
+
+   var edgeSizer = new HorizontalSizer;
+   edgeSizer.spacing = 6;
+   edgeSizer.add(this.edge_Label);
+   for (var a = 0; a < this.edge_Checks.length; ++a)
+      edgeSizer.add(this.edge_Checks[a]);
+   edgeSizer.add(this.edge_Button);
+   edgeSizer.addStretch();
+
    // Display only: switch all previews between the image's STF and one
    // shared, stronger model stretch.
    this.origStf = {};
@@ -10459,13 +10691,31 @@ constructor(win, previews)
       "<p>The window is closed when the panel closes. It needs as much memory as the image.</p>";
    this.corrected_CheckBox.onCheck = function(checked)
    {
+      dlg.uncorrected_CheckBox.enabled = checked;
       if (checked)
          dlg.pendingCorrected = true;
       else
       {
+         dlg.uncorrected_CheckBox.checked = false;
          dlg.closeCorrected();
          dlg.win.bringToFront();
       }
+   };
+
+   // Display only (v2.7.36): the image before correction in the same
+   // window and with the same stretch, to switch back and forth.
+   this.uncorrected_CheckBox = new CheckBox(this);
+   this.uncorrected_CheckBox.text = "Show uncorrected image (same window and stretch)";
+   this.uncorrected_CheckBox.checked = false;
+   this.uncorrected_CheckBox.enabled = false;
+   this.uncorrected_CheckBox.toolTip = "<p>Display only - nothing is applied.</p>" +
+      "<p>Shows the image <b>before</b> correction in SH_corrected_preview, with the same " +
+      "stretch as the corrected models. Tick and untick it to see what the selected model " +
+      "removes. Picking another model shows that model's result again.</p>" +
+      "<p>Needs Show corrected image.</p>";
+   this.uncorrected_CheckBox.onCheck = function(checked)
+   {
+      dlg.pendingCorrected = true;
    };
 
    this.cleanUp_CheckBox = new CheckBox(this);
@@ -10492,6 +10742,7 @@ constructor(win, previews)
    buttons.add(this.apply_Button);
    buttons.add(this.tool_Button);
    buttons.addStretch();
+   shAddContinueButton(this, buttons, "background model");
    buttons.add(this.close_Button);
 
    this.sizer = new VerticalSizer;
@@ -10501,7 +10752,9 @@ constructor(win, previews)
    this.sizer.add(this.scale_GroupBox);
    this.sizer.add(this.modelStretch_CheckBox);
    this.sizer.add(this.corrected_CheckBox);
+   this.sizer.add(this.uncorrected_CheckBox);
    this.sizer.add(addScaleSizer);
+   this.sizer.add(edgeSizer);
    this.sizer.add(this.cleanUp_CheckBox);
    this.sizer.add(buttons);
 
@@ -10527,7 +10780,8 @@ BackgroundModelDialog.prototype.addRadio = function(idx)
    // Factors shown in the header: the row only says "auto SF".
    var shared = f.auto && f.sf && this.sharedFactors && mgcSameFactors(f, this.sharedFactors);
    rb.text = this.previews[idx].id + "   (scale " + mgc.gradientScale + ", " +
-      (shared ? "auto SF" : mgcFactorsText(f, " ⚠")) + ")";
+      (shared ? "auto SF" : mgcFactorsText(f, " ⚠")) +
+      (mgc.edgeCorrection ? ", edge " + mgc.edgeAggressiveness : "") + ")";
    rb.toolTip = "<p>" + bgmDescribe(mgc) + "</p>" +
       (f.corr ? "<p>Automatic factors, " + mgcCorrelationText(f) + ".<br/>" +
          "⚠ = correlation below " + MGC_LOW_CORRELATION.toFixed(2) +
@@ -10538,7 +10792,41 @@ BackgroundModelDialog.prototype.addRadio = function(idx)
          dlg.select(idx, true);
    };
    this.radios.push(rb);
-   this.radioSizer.add(rb);
+
+   // Display position (v2.7.35): an edge model goes right below its plain
+   // model (same scale and scale factors) and the edge models already
+   // there with a lower aggressiveness, indented; others at the end.
+   // this.rowKeys mirrors the rows of radioSizer.
+   if (!this.rowKeys)
+      this.rowKeys = [];
+   var key = { base: bgmEdgeKey(mgc), edge: mgc.edgeCorrection,
+               aggr: mgc.edgeCorrection ? mgc.edgeAggressiveness : 0 };
+   var pos = this.rowKeys.length;
+   if (key.edge)
+   {
+      var b = -1;
+      for (var i = 0; i < this.rowKeys.length; ++i)
+         if (!this.rowKeys[i].edge && this.rowKeys[i].base == key.base)
+         {
+            b = i;
+            break;
+         }
+      if (b >= 0)
+      {
+         pos = b + 1;
+         while (pos < this.rowKeys.length && this.rowKeys[pos].edge &&
+                this.rowKeys[pos].base == key.base && this.rowKeys[pos].aggr <= key.aggr)
+            ++pos;
+      }
+      var row = new HorizontalSizer;
+      row.addScaledSpacing(24);
+      row.add(rb);
+      row.addStretch();
+      this.radioSizer.insert(pos, row);
+   }
+   else
+      this.radioSizer.insert(pos, rb);
+   this.rowKeys.splice(pos, 0, key);
 };
 
 // Scales already run, from the previews' MGC steps.
@@ -10629,17 +10917,27 @@ BackgroundModelDialog.prototype.setBusy = function(busy)
    this.cleanUp_CheckBox.enabled = !busy;
    this.modelStretch_CheckBox.enabled = !busy;
    this.corrected_CheckBox.enabled = !busy;
+   this.uncorrected_CheckBox.enabled = !busy && this.corrected_CheckBox.checked;
    this.apply_Button.enabled = !busy;
    this.tool_Button.enabled = !busy;
    this.close_Button.enabled = !busy;
    this.addScale_Button.text = busy ? "Running MGC..." : "Run MGC";
+   this.edge_Button.text = busy ? "Running MGC..." : "Run MGC";
+   if (busy)
+   {
+      for (var k = 0; k < this.edge_Checks.length; ++k)
+         this.edge_Checks[k].enabled = false;
+      this.edge_Button.enabled = false;
+   }
+   else
+      this.refreshEdge();
 };
 
 // Run MGC for one more scale on a new full-frame preview, using the first
 // model's MGC settings with only the scale changed. Called from the wait
 // loop (not from the button handler) so the long run is outside a GUI event.
 // The panel holds automatic and 1.0 models (Both): one preview of each, in
-// the main run's order (1.0, then _autoSF) for tabs and list; the automatic
+// the main run's order (1.0, then _ASF) for tabs and list; the automatic
 // one runs first, as in the main run.
 BackgroundModelDialog.prototype.runAddedScale = function(scale)
 {
@@ -10647,7 +10945,9 @@ BackgroundModelDialog.prototype.runAddedScale = function(scale)
    var img = win.mainView.image;
    var hasAuto = false, hasStd = false;
    for (var i = 0; i < this.previews.length; ++i)
-      if (bgmMgcInstanceOf(this.previews[i]).autoScaleFactors)
+      if (bgmMgcInstanceOf(this.previews[i]).edgeCorrection)
+         continue;   // edge models are made per model (Edge correction row)
+      else if (bgmMgcInstanceOf(this.previews[i]).autoScaleFactors)
          hasAuto = true;
       else
          hasStd = true;
@@ -10674,6 +10974,7 @@ BackgroundModelDialog.prototype.runAddedScale = function(scale)
          P.assign(bgmMgcInstanceOf(this.previews[0]));
          P.gradientScale = scale;
          P.autoScaleFactors = job.auto;
+         P.edgeCorrection = false;
          P.scaleFactorRK = 1.0;
          P.scaleFactorG = 1.0;
          P.scaleFactorB = 1.0;
@@ -10733,9 +11034,124 @@ BackgroundModelDialog.prototype.runAddedScale = function(scale)
    this.setBusy(false);
 };
 
+// The plain model an edge model belongs to: same scale and scale factors.
+// Key "<scale>/<a|s>".
+function bgmEdgeKey(P)
+{
+   return P.gradientScale + "/" + (P.autoScaleFactors ? "a" : "s");
+}
+
+// Edge row: values already made for the selected model's scale and factors
+// are greyed out (and unticked); Run needs at least one ticked value.
+BackgroundModelDialog.prototype.refreshEdge = function()
+{
+   var sel = bgmMgcInstanceOf(this.previews[this.selected]);
+   var key = bgmEdgeKey(sel);
+   var have = {};
+   for (var i = 0; i < this.previews.length; ++i)
+   {
+      var P = bgmMgcInstanceOf(this.previews[i]);
+      if (P.edgeCorrection && bgmEdgeKey(P) == key)
+         have[P.edgeAggressiveness] = this.previews[i].id;
+   }
+   var any = false;
+   for (var k = 0; k < this.edge_Checks.length; ++k)
+   {
+      var cb = this.edge_Checks[k];
+      var done = have[k + 1] !== undefined;
+      cb.enabled = !done;
+      if (done)
+         cb.checked = false;
+      if (cb.checked)
+         any = true;
+   }
+   this.edge_Label.toolTip = "<p>For the selected model: scale " + sel.gradientScale + ", " +
+      (sel.autoScaleFactors ? "automatic" : "1.0") + " scale factors.</p>";
+   this.edge_Button.enabled = any;
+};
+
+// Edge-corrected models for the selected model, one per aggressiveness in
+// list. Called from the wait loop (long runs outside a GUI event), like
+// runAddedScale. A failed run removes only its own preview.
+BackgroundModelDialog.prototype.runEdge = function(list)
+{
+   var win = this.win;
+   var img = win.mainView.image;
+   var base = this.previews[this.selected];
+   var B = bgmMgcInstanceOf(base);
+   var stem = "BM_" + B.gradientScale + (B.autoScaleFactors ? MGC_AUTO_SUFFIX : "");
+   var f0 = mgcFactorsOf(base, B);
+
+   this.setBusy(true);
+   CoreApplication.processEvents();
+   var added = 0;
+   for (var j = 0; j < list.length; ++j)
+   {
+      var aggr = list[j];
+      var id = stem + mgcEdgeSuffix(aggr);
+      for (var k = 1; win.previewById(id) != null && !win.previewById(id).isNull; ++k)
+         id = stem + mgcEdgeSuffix(aggr) + "_" + k;
+      var pv = null;
+      try
+      {
+         pv = win.createPreview(new Rect(0, 0, img.width, img.height), id);
+         var P = new MultiscaleGradientCorrection;
+         P.assign(B);
+         P.edgeCorrection = true;
+         P.edgeAggressiveness = aggr;
+         P.showGradientModel = true;
+
+         showPreview(win, pv);
+         win.zoomToOptimalFit();
+         CoreApplication.processEvents();
+
+         console.writeln("\n" + "-".repeat(80));
+         console.writeln("Edge correction - Processing: " + pv.id + "   (from " + base.id + ")");
+         console.writeln("Gradient Scale: " + P.gradientScale +
+            "   Scale factors: " + (P.autoScaleFactors ? "automatic" : "1.0") +
+            "   Edge correction: aggressiveness " + aggr);
+         console.writeln("-".repeat(80));
+         var t0 = Date.now();
+         if (!P.executeOn(pv))
+            throw new Error("MultiscaleGradientCorrection failed on " + pv.id);
+         var f = mgcReadFactors(P);
+         shMgcFactors[pv.id] = f;
+         mgcLogFactors(f);
+         if (f.auto && f.sf && f0.auto && f0.sf && !mgcSameFactors(f, f0))
+            console.warningln("   (automatic factors differ from " + base.id + ")");
+         console.writeln(pv.id + " completed in " + ((Date.now() - t0) / 1000).toFixed(1) + " s.");
+
+         this.previews.push(pv);
+         this.origStf[pv.id] = pv.stf;
+         this.addRadio(this.previews.length - 1);
+         ++added;
+      }
+      catch (e)
+      {
+         console.warningln("\u26a0  Edge correction " + aggr + " for " + base.id + " failed: " +
+            shErrorText(e));
+         if (pv != null && !pv.isNull)
+            win.deletePreview(pv);
+         if (shIsCancel(e))
+            break;
+      }
+   }
+   if (added > 0)
+   {
+      if (this.modelStretch_CheckBox.checked)
+         this.setModelStretch(true);
+      showPreview(win, this.previews[this.previews.length - 1]);
+      this.select(this.previews.length - 1, false);
+   }
+   this.adjustToContents();
+   this.setBusy(false);
+};
+
 // fromRadio: the user clicked a radio button -> show that preview too.
 BackgroundModelDialog.prototype.select = function(idx, fromRadio)
 {
+   if (this.uncorrected_CheckBox && this.uncorrected_CheckBox.checked && idx != this.selected)
+      this.uncorrected_CheckBox.checked = false;
    this.selected = idx;
    if (!this.radios[idx].checked)
       this.radios[idx].checked = true;
@@ -10745,6 +11161,8 @@ BackgroundModelDialog.prototype.select = function(idx, fromRadio)
    if (this.corrected_CheckBox && this.corrected_CheckBox.checked &&
        this.corrShownId != this.previews[idx].id)
       this.pendingCorrected = true;
+   if (this.edge_Checks)
+      this.refreshEdge();
 };
 
 // Called from the wait loop: follow the preview tab the user switches to.
@@ -10759,6 +11177,8 @@ BackgroundModelDialog.prototype.syncWithWindow = function()
    for (var i = 0; i < this.previews.length; ++i)
       if (this.previews[i].id == id)
       {
+         if (i != this.selected && this.uncorrected_CheckBox.checked)
+            this.uncorrected_CheckBox.checked = false;
          this.selected = i;
          this.radios[i].checked = true;
          if (this.corrected_CheckBox.checked && this.corrShownId != id)
@@ -10800,10 +11220,15 @@ BackgroundModelDialog.prototype.showCorrected = function()
                                      32, true, main.isColor, "SH_corrected_preview");
    var v = this.corrWin.mainView;
    var mgc = bgmMgcInstanceOf(pv);
+   // The uncorrected image uses the stretch of the corrected ones, so the
+   // first view is always a corrected one (it fixes that stretch).
+   var original = this.uncorrected_CheckBox.checked && this.corrStf != null;
    // 0xFFFFFFFF = UndoFlag_NoSwapFile: display only, no undo data needed.
    v.beginProcess(0xFFFFFFFF);
    var img = v.image;
-   if (mgc.showGradientModel)
+   if (original)
+      img.assign(main);
+   else if (mgc.showGradientModel)
    {
       var med = bgmChannelMedians(pv.image);
       img.assign(main);
@@ -10823,7 +11248,7 @@ BackgroundModelDialog.prototype.showCorrected = function()
    if (this.corrStf == null)
       this.corrStf = bgmCorrectedStf(img);
    v.stf = this.corrStf;
-   this.corrShownId = pv.id;
+   this.corrShownId = original ? "" : pv.id;
    if (first)
    {
       this.corrWin.show();
@@ -10831,8 +11256,11 @@ BackgroundModelDialog.prototype.showCorrected = function()
    }
    this.corrWin.bringToFront();
    this.bringToFront();
-   console.writeln("Corrected image with " + pv.id + " shown in " + v.id +
-      " (" + ((Date.now() - t0) / 1000).toFixed(1) + " s, display only).");
+   console.writeln((original ? "Uncorrected image" : "Corrected image with " + pv.id) +
+      " shown in " + v.id + " (" + ((Date.now() - t0) / 1000).toFixed(1) + " s, display only).");
+   // Uncorrected asked for before the stretch existed: show it next.
+   if (this.uncorrected_CheckBox.checked && !original)
+      this.pendingCorrected = true;
    CoreApplication.processEvents();
 };
 
@@ -10886,6 +11314,13 @@ function chooseBackgroundModel(win)
          dlg.runAddedScale(s);
          continue;
       }
+      if (dlg.pendingEdge != null)
+      {
+         var list = dlg.pendingEdge;
+         dlg.pendingEdge = null;
+         dlg.runEdge(list);
+         continue;
+      }
       if (dlg.pendingCorrected)
       {
          dlg.pendingCorrected = false;
@@ -10920,6 +11355,11 @@ function chooseBackgroundModel(win)
       win.currentView = win.mainView;
       console.writeln("Opening MultiscaleGradientCorrection tool with " + preview.id + " settings...\n");
       P.launch();
+   }
+   else if (dlg.choice == "skip")
+   {
+      shGradientSkipped = true;
+      console.writeln("No background model applied (Continue without correction) - image left unchanged.\n");
    }
    else
    {
@@ -11075,7 +11515,30 @@ constructor(win, previews, modelIds)
       "preview; the model windows get their own stretch back.</p>";
    this.showModels_CheckBox.onCheck = function(checked)
    {
+      if (checked)
+         dlg.setUncorrected(false, false);
       dlg.setShowModels(checked);
+   };
+
+   // v2.7.40: display only - the main view is still uncorrected.
+   this.mainStf = null;          // main view's own stretch while it is borrowed
+   this.uncorrected_CheckBox = new CheckBox(this);
+   this.uncorrected_CheckBox.text = "Show uncorrected image (same stretch)";
+   this.uncorrected_CheckBox.checked = false;
+   this.uncorrected_CheckBox.toolTip = "<p>Display only - nothing is applied.</p>" +
+      "<p>Shows the image <b>before</b> correction (the main view) with the stretch of " +
+      "the selected result's preview. Tick and untick it to see what that result " +
+      "removes. Picking another result shows its preview again.</p>";
+   this.uncorrected_CheckBox.onCheck = function(checked)
+   {
+      if (dlg.settingUncorrected)
+         return;
+      if (checked && dlg.showModels_CheckBox.checked)
+      {
+         dlg.showModels_CheckBox.checked = false;
+         dlg.setShowModels(false);
+      }
+      dlg.setUncorrected(checked, true);
    };
 
    this.cleanUp_CheckBox = new CheckBox(this);
@@ -11102,6 +11565,7 @@ constructor(win, previews, modelIds)
    buttons.add(this.apply_Button);
    buttons.add(this.tool_Button);
    buttons.addStretch();
+   shAddContinueButton(this, buttons, "GC result");
    buttons.add(this.close_Button);
 
    this.sizer = new VerticalSizer;
@@ -11110,6 +11574,7 @@ constructor(win, previews, modelIds)
    this.sizer.add(this.info_Label);
    this.sizer.add(this.result_GroupBox);
    this.sizer.add(this.showModels_CheckBox);
+   this.sizer.add(this.uncorrected_CheckBox);
    this.sizer.add(this.cleanUp_CheckBox);
    this.sizer.add(buttons);
 
@@ -11129,11 +11594,47 @@ constructor(win, previews, modelIds)
 // Show gradient models, its model window) too.
 GCResultDialog.prototype.select = function(idx, fromRadio)
 {
+   if (fromRadio && idx != this.selected)
+      this.setUncorrected(false, false);
    this.selected = idx;
    if (!this.radios[idx].checked)
       this.radios[idx].checked = true;
    if (fromRadio)
       this.showSelected();
+   this.lastSeenViewId = this.currentShownId();
+};
+
+// v2.7.40: on = main view (uncorrected) with the selected preview's
+// stretch; off = main view's own stretch back, and with show = true the
+// selected result again.
+GCResultDialog.prototype.setUncorrected = function(on, show)
+{
+   var main = this.win.mainView;
+   if (on)
+   {
+      if (this.mainStf == null)
+         this.mainStf = main.stf;
+      main.stf = this.previews[this.selected].stf;
+      this.win.currentView = main;
+      this.win.bringToFront();
+      CoreApplication.processEvents();
+   }
+   else
+   {
+      if (this.mainStf != null)
+      {
+         main.stf = this.mainStf;
+         this.mainStf = null;
+      }
+      if (show)
+         this.showSelected();
+   }
+   if (this.uncorrected_CheckBox.checked != on)
+   {
+      this.settingUncorrected = true;
+      this.uncorrected_CheckBox.checked = on;
+      this.settingUncorrected = false;
+   }
    this.lastSeenViewId = this.currentShownId();
 };
 
@@ -11209,6 +11710,8 @@ GCResultDialog.prototype.syncWithWindow = function()
    if (id == this.lastSeenViewId)
       return;
    this.lastSeenViewId = id;
+   if (this.mainStf != null && id != this.win.mainView.id)
+      this.setUncorrected(false, false);   // user went to a preview / model
    for (var i = 0; i < this.previews.length; ++i)
       if (this.previews[i].id == id || id == "model:" + i)
       {
@@ -11242,6 +11745,7 @@ function chooseGCResult(win, modelIds)
       if (console.abortRequested)
       {
          dlg.hide();
+         dlg.setUncorrected(false, false);
          if (dlg.showModels_CheckBox.checked)
             dlg.setShowModels(false);
          console.writeln("GC result selection cancelled - image left unchanged.\n");
@@ -11252,7 +11756,9 @@ function chooseGCResult(win, modelIds)
       System.msleep(50);
    }
 
-   // Model windows that stay get their own stretch back.
+   // Main view's own stretch back before anything is applied (v2.7.40);
+   // model windows that stay get their own stretch back.
+   dlg.setUncorrected(false, false);
    if (dlg.showModels_CheckBox.checked)
       dlg.setShowModels(false);
 
@@ -11268,6 +11774,11 @@ function chooseGCResult(win, modelIds)
       console.writeln("Opening GradientCorrection tool with " + preview.id + " settings (" +
                       gcDescribe(P) + ")...\n");
       P.launch();
+   }
+   else if (dlg.choice == "skip")
+   {
+      shGradientSkipped = true;
+      console.writeln("No GC result applied (Continue without correction) - image left unchanged.\n");
    }
    else
    {
@@ -11359,8 +11870,11 @@ function shmDialog()
 
 // Part 1's main() from Step 1 on, unchanged except: returns
 // { solvePending } and errors go to the master.
-function shmRun()
+function shmRun(partTwoFollows)
 {
+      // Panels offer "Continue without correction" only when Part 2 follows.
+      shContinueButton = !!partTwoFollows;
+      shGradientSkipped = false;
       console.writeln("\n" + "=".repeat(80));
       console.writeln("SPACE HUNTER WORKFLOW SCRIPT PART 1 " + P1_SCRIPT_VERSION);
       console.writeln("Image Solve → SPFC → Previews → MGC → GC → cDBE");
@@ -11519,6 +12033,7 @@ return {
    run:         shmRun,
    equipment:   shmEquipment,
    steps:       shmSteps,
+   skipped:     function() { return shGradientSkipped; },
    banner:      shBanner,
    hasMark:     shHasMark,
    hasProperty: shHasProperty,
@@ -11658,7 +12173,7 @@ constructor(win, state)
    this.mode_Group = new GroupBox(this);
    this.mode_Group.title = "Run";
    this.both_Radio = new RadioButton(this.mode_Group);
-   this.both_Radio.text = "Part 1 + Part 2 (Part 2 starts after Apply in the model / GC panel)";
+   this.both_Radio.text = "Part 1 + Part 2 (Part 2 starts after Apply or Continue in the model / GC panel)";
    this.p1_Radio = new RadioButton(this.mode_Group);
    this.p1_Radio.text = "Part 1 only";
    this.p2_Radio = new RadioButton(this.mode_Group);
@@ -11687,7 +12202,31 @@ constructor(win, state)
       "<p>The run stops before Part 2 when ImageSolver needs you, when DBE is opened, or when " +
       "the model / GC panel is closed without Apply. Finish that step, then run the Master " +
       "again: it continues with Part 2. With DBE ticked in Part 1, Part 2's dialog is not " +
-      "shown at all in that run.</p>" +
+      "shown at all in that run.</p>";
+
+   // v1.0.5: WBPP note as its own row with a warning icon (Georg 2026-12-17).
+   this.wbppWarning_Icon = new ToolButton(this);
+   this.wbppWarning_Icon.icon = this.scaledResource(":/messages/warning.png");
+   this.wbppWarning_Icon.setScaledFixedSize(20, 20);
+   this.wbpp_Label = new Label(this);
+   this.wbpp_Label.useRichText = true;
+   this.wbpp_Label.wordWrapping = true;
+   this.wbpp_Label.text = "<p>" +
+      "If gradient correction in WBPP's Local Normalization was enabled during stacking, " +
+      "a gradient correction has already been applied. A second correction is often not " +
+      "needed and can remove faint nebulosity: compare the models " +
+      "in the panel, or click <i>Continue without correction</i> there to go on with " +
+      "Part 2. The master light does not record WBPP's correction, so the script cannot " +
+      "detect it.</p>";
+   this.wbpp_Sizer = new HorizontalSizer;
+   this.wbpp_Sizer.spacing = 8;
+   this.wbpp_Sizer.add(this.wbppWarning_Icon);
+   this.wbpp_Sizer.add(this.wbpp_Label, 100);
+
+   this.note2_Label = new Label(this);
+   this.note2_Label.useRichText = true;
+   this.note2_Label.wordWrapping = true;
+   this.note2_Label.text =
       "<p>A DBE / ABE / GC step from an earlier session (reopened file) leaves no trace, " +
       "and GraXpert leaves only a PixelMath step &mdash; choose <i>Part 2 only</i> yourself then.</p>" +
       "<p>The background pre-check (IFN / dust map) needs a plate solution: on an unsolved " +
@@ -11731,6 +12270,8 @@ constructor(win, state)
    this.sizer.add(this.state_Group);
    this.sizer.add(this.mode_Group);
    this.sizer.add(this.note_Label);
+   this.sizer.add(this.wbpp_Sizer);
+   this.sizer.add(this.note2_Label);
    this.sizer.add(this.buttons_Sizer);
    this.setScaledMinWidth(480);
    this.adjustToContents();
@@ -11840,7 +12381,7 @@ function shmMain()
       if (runP1) {
          var before = shmGradientStamp(view);
          shmPhase = "Part 1";
-         var r = P1.run();
+         var r = P1.run(runP2);
          if (runP2 || p2SkippedForDBE) {
             var steps1 = P1.steps();
             var after = shmGradientStamp(view);
@@ -11854,8 +12395,11 @@ function shmMain()
                runP2 = false;
             } else if (applied) {
                console.writeln("✔ Gradient correction applied - continuing with Part 2.\n");
+            } else if (P1.skipped()) {
+               console.writeln("✔ Gradient correction skipped (Continue without correction) - continuing with Part 2.\n");
             } else if (steps1.mgc || steps1.gc) {
                shmStop([ "No background model / GC result was applied (panel closed, tool opened, or failed).",
+                         "(To go on without a gradient correction, use Continue without correction in the panel.)",
                          "Apply the gradient correction, then run the Master again - it continues with Part 2." ]);
                runP2 = false;
             } else {

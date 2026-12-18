@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.37<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.40<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.37
+// Space Hunter Lazy Workflow Part 1 v2.7.40
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -262,6 +262,21 @@
 //       too tall for a laptop): left ImageSolve + SPFC (equipment,
 //       narrowband, separation), right Previews, MGC, GC, DBE. Help text,
 //       info line and buttons span both columns.
+// v2.7.38: MGC section note: WBPP may already have corrected the gradient
+//       (Local Normalization -> gradient correction); a second correction
+//       can remove faint nebulosity. Model panel and GC result panel get a
+//       "Continue without correction" button, shown only when the Master
+//       runs Part 1 (Georg 2026-12-17: Close stopped the Master before
+//       Part 2). In Part 1 alone Close does the same, so no extra button.
+// v2.7.39: WBPP note in Georg's wording, with a warning icon, moved from the
+//       MGC section to the top of the right column: it concerns every
+//       gradient step (MGC, GC, DBE), not only MGC (Georg 2026-12-17).
+// v2.7.40: GC result panel: "Show uncorrected image (same stretch)" as in
+//       the model panel - shows the main view (still uncorrected; the GC
+//       previews are full-frame) with the selected preview's stretch; the
+//       main view's own stretch comes back when it is unticked, another
+//       result is picked, Show gradient models is ticked or the panel
+//       closes (Georg 2026-12-17).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -493,7 +508,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.37"
+#define SCRIPT_VERSION "v2.7.40"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -3005,8 +3020,32 @@ constructor()
    this.leftColumn_Sizer.add( this.spfc_Control );
    this.leftColumn_Sizer.addStretch();
 
+   // v2.7.39: WBPP can correct gradients too (masters carry no mark of it);
+   // concerns MGC, GC and DBE alike, so it sits above all three.
+   this.wbppWarning_Icon = new ToolButton( this );
+   this.wbppWarning_Icon.icon = this.scaledResource( ":/messages/warning.png" );
+   this.wbppWarning_Icon.setScaledFixedSize( 20, 20 );
+   this.wbpp_Label = new Label( this );
+   this.wbpp_Label.wordWrapping = true;
+   this.wbpp_Label.useRichText = true;
+   this.wbpp_Label.text = "If gradient correction in WBPP's Local Normalization was enabled during stacking, " +
+      "a gradient correction has already been applied. A second correction is often not " +
+      "needed and can remove faint nebulosity.";
+   this.wbpp_Label.toolTip = this.wbppWarning_Icon.toolTip =
+      "<p>WBPP's Local Normalization can run a gradient correction (MGC) on its " +
+      "reference frame; every frame, and so the master light, inherits it. The master " +
+      "does not record this, so the script cannot detect it.</p>" +
+      "<p>If you correct gradients here, turn WBPP's gradient correction off. If WBPP " +
+      "already did it, compare the models with <i>Show uncorrected image</i> in the " +
+      "model panel before you apply one.</p>";
+   this.wbpp_Sizer = new HorizontalSizer;
+   this.wbpp_Sizer.spacing = 6;
+   this.wbpp_Sizer.add( this.wbppWarning_Icon );
+   this.wbpp_Sizer.add( this.wbpp_Label, 100 );
+
    this.rightColumn_Sizer = new VerticalSizer;
    this.rightColumn_Sizer.spacing = 6;
+   this.rightColumn_Sizer.add( this.wbpp_Sizer );
    this.rightColumn_Sizer.add( this.previews_Section );
    this.rightColumn_Sizer.add( this.previews_Control );
    this.rightColumn_Sizer.add( this.mgc_Section );
@@ -5010,6 +5049,25 @@ function bgmApply(win, preview, previews, removePreviews)
    console.writeln("✔ Background model applied in " + ((Date.now() - t0) / 1000).toFixed(2) + " s.\n");
 }
 
+// v2.7.38: set by the Master only - the model / GC panels then show
+// "Continue without correction" (Part 2 runs without a gradient step);
+// shGradientSkipped records that it was clicked.
+var shContinueButton = false;
+var shGradientSkipped = false;
+
+function shAddContinueButton(dlg, sizer, what)
+{
+   if (!shContinueButton)
+      return;
+   dlg.continue_Button = new PushButton(dlg);
+   dlg.continue_Button.text = "Continue without correction";
+   dlg.continue_Button.toolTip = "<p>Apply no " + what + " and go on with Part 2 " +
+      "(e.g. when WBPP already corrected the gradient).</p>" +
+      "<p>Close instead stops the Master before Part 2.</p>";
+   dlg.continue_Button.onClick = function() { dlg.choice = "skip"; dlg.hide(); };
+   sizer.add(dlg.continue_Button);
+}
+
 var BackgroundModelDialog = class extends Dialog {
 constructor(win, previews)
 {
@@ -5217,6 +5275,7 @@ constructor(win, previews)
    buttons.add(this.apply_Button);
    buttons.add(this.tool_Button);
    buttons.addStretch();
+   shAddContinueButton(this, buttons, "background model");
    buttons.add(this.close_Button);
 
    this.sizer = new VerticalSizer;
@@ -5830,6 +5889,11 @@ function chooseBackgroundModel(win)
       console.writeln("Opening MultiscaleGradientCorrection tool with " + preview.id + " settings...\n");
       P.launch();
    }
+   else if (dlg.choice == "skip")
+   {
+      shGradientSkipped = true;
+      console.writeln("No background model applied (Continue without correction) - image left unchanged.\n");
+   }
    else
    {
       console.writeln("Background model panel closed - image left unchanged.\n");
@@ -5984,7 +6048,30 @@ constructor(win, previews, modelIds)
       "preview; the model windows get their own stretch back.</p>";
    this.showModels_CheckBox.onCheck = function(checked)
    {
+      if (checked)
+         dlg.setUncorrected(false, false);
       dlg.setShowModels(checked);
+   };
+
+   // v2.7.40: display only - the main view is still uncorrected.
+   this.mainStf = null;          // main view's own stretch while it is borrowed
+   this.uncorrected_CheckBox = new CheckBox(this);
+   this.uncorrected_CheckBox.text = "Show uncorrected image (same stretch)";
+   this.uncorrected_CheckBox.checked = false;
+   this.uncorrected_CheckBox.toolTip = "<p>Display only - nothing is applied.</p>" +
+      "<p>Shows the image <b>before</b> correction (the main view) with the stretch of " +
+      "the selected result's preview. Tick and untick it to see what that result " +
+      "removes. Picking another result shows its preview again.</p>";
+   this.uncorrected_CheckBox.onCheck = function(checked)
+   {
+      if (dlg.settingUncorrected)
+         return;
+      if (checked && dlg.showModels_CheckBox.checked)
+      {
+         dlg.showModels_CheckBox.checked = false;
+         dlg.setShowModels(false);
+      }
+      dlg.setUncorrected(checked, true);
    };
 
    this.cleanUp_CheckBox = new CheckBox(this);
@@ -6011,6 +6098,7 @@ constructor(win, previews, modelIds)
    buttons.add(this.apply_Button);
    buttons.add(this.tool_Button);
    buttons.addStretch();
+   shAddContinueButton(this, buttons, "GC result");
    buttons.add(this.close_Button);
 
    this.sizer = new VerticalSizer;
@@ -6019,6 +6107,7 @@ constructor(win, previews, modelIds)
    this.sizer.add(this.info_Label);
    this.sizer.add(this.result_GroupBox);
    this.sizer.add(this.showModels_CheckBox);
+   this.sizer.add(this.uncorrected_CheckBox);
    this.sizer.add(this.cleanUp_CheckBox);
    this.sizer.add(buttons);
 
@@ -6038,11 +6127,47 @@ constructor(win, previews, modelIds)
 // Show gradient models, its model window) too.
 GCResultDialog.prototype.select = function(idx, fromRadio)
 {
+   if (fromRadio && idx != this.selected)
+      this.setUncorrected(false, false);
    this.selected = idx;
    if (!this.radios[idx].checked)
       this.radios[idx].checked = true;
    if (fromRadio)
       this.showSelected();
+   this.lastSeenViewId = this.currentShownId();
+};
+
+// v2.7.40: on = main view (uncorrected) with the selected preview's
+// stretch; off = main view's own stretch back, and with show = true the
+// selected result again.
+GCResultDialog.prototype.setUncorrected = function(on, show)
+{
+   var main = this.win.mainView;
+   if (on)
+   {
+      if (this.mainStf == null)
+         this.mainStf = main.stf;
+      main.stf = this.previews[this.selected].stf;
+      this.win.currentView = main;
+      this.win.bringToFront();
+      CoreApplication.processEvents();
+   }
+   else
+   {
+      if (this.mainStf != null)
+      {
+         main.stf = this.mainStf;
+         this.mainStf = null;
+      }
+      if (show)
+         this.showSelected();
+   }
+   if (this.uncorrected_CheckBox.checked != on)
+   {
+      this.settingUncorrected = true;
+      this.uncorrected_CheckBox.checked = on;
+      this.settingUncorrected = false;
+   }
    this.lastSeenViewId = this.currentShownId();
 };
 
@@ -6118,6 +6243,8 @@ GCResultDialog.prototype.syncWithWindow = function()
    if (id == this.lastSeenViewId)
       return;
    this.lastSeenViewId = id;
+   if (this.mainStf != null && id != this.win.mainView.id)
+      this.setUncorrected(false, false);   // user went to a preview / model
    for (var i = 0; i < this.previews.length; ++i)
       if (this.previews[i].id == id || id == "model:" + i)
       {
@@ -6151,6 +6278,7 @@ function chooseGCResult(win, modelIds)
       if (console.abortRequested)
       {
          dlg.hide();
+         dlg.setUncorrected(false, false);
          if (dlg.showModels_CheckBox.checked)
             dlg.setShowModels(false);
          console.writeln("GC result selection cancelled - image left unchanged.\n");
@@ -6161,7 +6289,9 @@ function chooseGCResult(win, modelIds)
       System.msleep(50);
    }
 
-   // Model windows that stay get their own stretch back.
+   // Main view's own stretch back before anything is applied (v2.7.40);
+   // model windows that stay get their own stretch back.
+   dlg.setUncorrected(false, false);
    if (dlg.showModels_CheckBox.checked)
       dlg.setShowModels(false);
 
@@ -6177,6 +6307,11 @@ function chooseGCResult(win, modelIds)
       console.writeln("Opening GradientCorrection tool with " + preview.id + " settings (" +
                       gcDescribe(P) + ")...\n");
       P.launch();
+   }
+   else if (dlg.choice == "skip")
+   {
+      shGradientSkipped = true;
+      console.writeln("No GC result applied (Continue without correction) - image left unchanged.\n");
    }
    else
    {

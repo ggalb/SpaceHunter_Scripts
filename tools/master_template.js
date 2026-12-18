@@ -57,6 +57,21 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.8:  Built on Part 1 v2.7.40 (GC result panel: Show uncorrected image).
+// v1.0.7:  Built on Part 2 v2.4.31 (Auto Display Stretch info line).
+// v1.0.6:  Built on Part 2 v2.4.30 (AutoColor section info line).
+// v1.0.5:  Start dialog: WBPP note in Georg's wording, own row with a
+//          warning icon. Built on Part 1 v2.7.39 (WBPP warning above the
+//          gradient sections).
+// v1.0.4:  Start dialog: Part 1 + Part 2 starts after Apply or Continue; note
+//          that WBPP may already have corrected the gradient (Georg 2026-12-17).
+// v1.0.3:  Built on Part 1 v2.7.38: model panel and GC result panel show
+//          "Continue without correction" -> Part 2 runs without a gradient
+//          step (Close still stops before Part 2). MGC section notes that
+//          WBPP may already have corrected the gradient.
+// v1.0.2:  Built on Part 1 v2.7.37 / Part 2 v2.4.29: MGC edge correction
+//          in the model panel (_E1-_E3, indented under their model), _ASF
+//          names, Show uncorrected image, both dialogs in two columns.
 // v1.0.1:  ImageSolver engine included from the signed PJSR library
 //          <pjsr/astrometry/ImageSolverEngine.js> (PI 1.9.6 build 1723):
 //          ImageSolver updates no longer invalidate the signature.
@@ -498,8 +513,11 @@ function shmDialog()
 
 // Part 1's main() from Step 1 on, unchanged except: returns
 // { solvePending } and errors go to the master.
-function shmRun()
+function shmRun(partTwoFollows)
 {
+      // Panels offer "Continue without correction" only when Part 2 follows.
+      shContinueButton = !!partTwoFollows;
+      shGradientSkipped = false;
       console.writeln("\n" + "=".repeat(80));
       console.writeln("SPACE HUNTER WORKFLOW SCRIPT PART 1 " + P1_SCRIPT_VERSION);
       console.writeln("Image Solve → SPFC → Previews → MGC → GC → cDBE");
@@ -664,6 +682,7 @@ return {
    run:         shmRun,
    equipment:   shmEquipment,
    steps:       shmSteps,
+   skipped:     function() { return shGradientSkipped; },
    banner:      shBanner,
    hasMark:     shHasMark,
    hasProperty: shHasProperty,
@@ -803,7 +822,7 @@ constructor(win, state)
    this.mode_Group = new GroupBox(this);
    this.mode_Group.title = "Run";
    this.both_Radio = new RadioButton(this.mode_Group);
-   this.both_Radio.text = "Part 1 + Part 2 (Part 2 starts after Apply in the model / GC panel)";
+   this.both_Radio.text = "Part 1 + Part 2 (Part 2 starts after Apply or Continue in the model / GC panel)";
    this.p1_Radio = new RadioButton(this.mode_Group);
    this.p1_Radio.text = "Part 1 only";
    this.p2_Radio = new RadioButton(this.mode_Group);
@@ -834,7 +853,31 @@ constructor(win, state)
       "<p>The run stops before Part 2 when ImageSolver needs you, when DBE is opened, or when " +
       "the model / GC panel is closed without Apply. Finish that step, then run the Master " +
       "again: it continues with Part 2. With DBE ticked in Part 1, Part 2's dialog is not " +
-      "shown at all in that run.</p>" +
+      "shown at all in that run.</p>";
+
+   // v1.0.5: WBPP note as its own row with a warning icon (Georg 2026-12-17).
+   this.wbppWarning_Icon = new ToolButton(this);
+   this.wbppWarning_Icon.icon = this.scaledResource(":/messages/warning.png");
+   this.wbppWarning_Icon.setScaledFixedSize(20, 20);
+   this.wbpp_Label = new Label(this);
+   this.wbpp_Label.useRichText = true;
+   this.wbpp_Label.wordWrapping = true;
+   this.wbpp_Label.text = "<p>" +
+      "If gradient correction in WBPP's Local Normalization was enabled during stacking, " +
+      "a gradient correction has already been applied. A second correction is often not " +
+      "needed and can remove faint nebulosity: compare the models " +
+      "in the panel, or click <i>Continue without correction</i> there to go on with " +
+      "Part 2. The master light does not record WBPP's correction, so the script cannot " +
+      "detect it.</p>";
+   this.wbpp_Sizer = new HorizontalSizer;
+   this.wbpp_Sizer.spacing = 8;
+   this.wbpp_Sizer.add(this.wbppWarning_Icon);
+   this.wbpp_Sizer.add(this.wbpp_Label, 100);
+
+   this.note2_Label = new Label(this);
+   this.note2_Label.useRichText = true;
+   this.note2_Label.wordWrapping = true;
+   this.note2_Label.text =
       "<p>A DBE / ABE / GC step from an earlier session (reopened file) leaves no trace, " +
       "and GraXpert leaves only a PixelMath step &mdash; choose <i>Part 2 only</i> yourself then.</p>" +
       "<p>The background pre-check (IFN / dust map) needs a plate solution: on an unsolved " +
@@ -880,6 +923,8 @@ constructor(win, state)
    // [internal:dialogSizer]
    // [internal:simSizer]
    this.sizer.add(this.note_Label);
+   this.sizer.add(this.wbpp_Sizer);
+   this.sizer.add(this.note2_Label);
    this.sizer.add(this.buttons_Sizer);
    this.setScaledMinWidth(480);
    this.adjustToContents();
@@ -994,7 +1039,7 @@ function shmMain()
       if (runP1) {
          var before = shmGradientStamp(view);
          shmPhase = "Part 1";
-         var r = P1.run();
+         var r = P1.run(runP2);
          if (runP2 || p2SkippedForDBE) {
             var steps1 = P1.steps();
             var after = shmGradientStamp(view);
@@ -1008,8 +1053,11 @@ function shmMain()
                runP2 = false;
             } else if (applied) {
                console.writeln("✔ Gradient correction applied - continuing with Part 2.\n");
+            } else if (P1.skipped()) {
+               console.writeln("✔ Gradient correction skipped (Continue without correction) - continuing with Part 2.\n");
             } else if (steps1.mgc || steps1.gc) {
                shmStop([ "No background model / GC result was applied (panel closed, tool opened, or failed).",
+                         "(To go on without a gradient correction, use Continue without correction in the panel.)",
                          "Apply the gradient correction, then run the Master again - it continues with Part 2." ]);
                runP2 = false;
             } else {

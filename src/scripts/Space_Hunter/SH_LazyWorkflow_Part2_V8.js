@@ -1,7 +1,7 @@
 #engine v8
 #feature-id SHLazyWorkflowPart2 : Space_Hunter > SH Lazy Workflow Part 2
 #feature-icon  @script_icons_dir/SH_WorkFlow2.svg
-#feature-info Space Hunter Lazy Workflow Part 2 v2.4.29<br/>\
+#feature-info Space Hunter Lazy Workflow Part 2 v2.4.31<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 2 v2.4.29
+// Space Hunter Lazy Workflow Part 2 v2.4.31
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -216,6 +216,10 @@
 //       Background, SPCC, AutoColor, Auto Display Stretch; right BXT full,
 //       MAS preview, SXT, StarNet2, MLDenoise, NXT (room for new steps).
 //       Help text, info line and buttons span both columns.
+// v2.4.30: AutoColor section gets an info line - expanded it showed only
+//       an empty gap (no controls) (Georg 2026-12-17).
+// v2.4.31: Same for Auto Display Stretch, the last section without
+//       content (Georg 2026-12-17).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -239,7 +243,7 @@ CoreApplication.ensureMinimumVersion(1, 9, 6);
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 2"
-#define SCRIPT_VERSION "v2.4.29"
+#define SCRIPT_VERSION "v2.4.31"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -1638,6 +1642,14 @@ var SpaceHunterDialog2 = class extends Dialog
    this.autoColor_Control.sizer = new VerticalSizer;
    this.autoColor_Control.sizer.margin = 6;
    this.autoColor_Control.sizer.spacing = 4;
+   // v2.4.30: no settings of its own - an info line instead of an empty gap.
+   this.autoColor_Info_Label = new Label( this );
+   this.autoColor_Info_Label.useRichText = true;
+   this.autoColor_Info_Label.wordWrapping = true;
+   this.autoColor_Info_Label.text = "<p>Runs AutoColor (background neutralization + color " +
+      "calibration in one step) instead of Find Background + SPCC. Based on AutoColor by " +
+      "Hartmut V. Bornemann, used with permission.</p>";
+   this.autoColor_Control.sizer.add( this.autoColor_Info_Label );
 
    this.autoColor_Section = new SectionBar( this, "AutoColor (Background Neutralization + Color Calibration)" );
    this.autoColor_Section.setSection( this.autoColor_Control );
@@ -1675,6 +1687,15 @@ var SpaceHunterDialog2 = class extends Dialog
    this.autoSTF_Control = new Control( this );
    this.autoSTF_Control.sizer = new VerticalSizer;
    this.autoSTF_Control.sizer.margin = 6;
+   // v2.4.31: no settings of its own - an info line instead of an empty gap.
+   this.autoSTF_Info_Label = new Label( this );
+   this.autoSTF_Info_Label.useRichText = true;
+   this.autoSTF_Info_Label.wordWrapping = true;
+   this.autoSTF_Info_Label.text = "<p>Sets PixInsight's screen stretch (STF, AutoSTF method) on the " +
+      "linear image after color calibration. Display only: the pixels are not changed. Linked " +
+      "after SPCC to keep the calibrated color, unlinked otherwise; sky statistics from the " +
+      "Background preview when present.</p>";
+   this.autoSTF_Control.sizer.add( this.autoSTF_Info_Label );
 
    this.autoSTF_Section = new SectionBar( this, "Auto Display Stretch (linked/unlinked)" );
    this.autoSTF_Section.setSection( this.autoSTF_Control );
