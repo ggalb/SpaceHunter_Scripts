@@ -118,11 +118,10 @@
 <a id="__figure_1__"></a>
 <p><span class="pidoc_figure_title">Figure 1 &mdash;</span>  <strong>Part 1 dialog</strong></p>
 <div class="pidoc_mouseover">
-<img class="pidoc_image_right" src="images/Part1_0.png" style="width:400px;" id="wfd653vumCPEOsZh" alt="" />
+<img class="pidoc_image_right" src="images/Part1_1.png" style="width:720px;" id="rT3MJJq2rYV0F6d8" alt="" />
 <ul>
-<li><span class="pidoc_indicator_default" id="wfd653vumCPEOsZh_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('wfd653vumCPEOsZh', 'images/Part1_0.png'); pidoc_hideGroup('wfd653vumCPEOsZh', 3); pidoc_setOpacity('wfd653vumCPEOsZh_1', 1.0);">Overview</a></li>
-<li><span class="pidoc_indicator" id="wfd653vumCPEOsZh_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('wfd653vumCPEOsZh', 'images/Part1_1.png'); pidoc_hideGroup('wfd653vumCPEOsZh', 3); pidoc_setOpacity('wfd653vumCPEOsZh_2', 1.0);">Default settings</a></li>
-<li><span class="pidoc_indicator" id="wfd653vumCPEOsZh_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('wfd653vumCPEOsZh', 'images/Part1_2.png'); pidoc_hideGroup('wfd653vumCPEOsZh', 3); pidoc_setOpacity('wfd653vumCPEOsZh_3', 1.0);">Dual-band filter: narrowband mode, Ha/OIII separation and MGC filter selection</a></li>
+<li><span class="pidoc_indicator_default" id="rT3MJJq2rYV0F6d8_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('rT3MJJq2rYV0F6d8', 'images/Part1_1.png'); pidoc_hideGroup('rT3MJJq2rYV0F6d8', 2); pidoc_setOpacity('rT3MJJq2rYV0F6d8_1', 1.0);">Overview, default settings</a></li>
+<li><span class="pidoc_indicator" id="rT3MJJq2rYV0F6d8_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('rT3MJJq2rYV0F6d8', 'images/Part1_2.png'); pidoc_hideGroup('rT3MJJq2rYV0F6d8', 2); pidoc_setOpacity('rT3MJJq2rYV0F6d8_2', 1.0);">Dual-band filter: narrowband mode, Ha/OIII separation and MGC filter selection</a></li>
 </ul>
 </div>
 </div>
@@ -253,8 +252,18 @@
 <div class="pidoc_subsection" id="__Usage_:_Step_2b_mdash_SPFC_SpectrophotometricFluxCalibration_:_Step_2a_mdash_HaOIII_Separation_dualband_only__">
    <h5 class="pidoc_subsectionTitle">2.3.1&emsp;<a id="separation"></a>Step 2a &mdash; Ha/OIII Separation (dual-band only)</h5>
 
-<div style="text-align:center;">
-<img style="width:560px;" src="images/Part1_4.png" alt=""/>
+<div class="pidoc_figure">
+<a id="__figure_2__"></a>
+<p><span class="pidoc_figure_title">Figure 2 &mdash;</span>  <strong>Ha/OIII separation settings</strong></p>
+<div class="pidoc_mouseover">
+<img class="pidoc_image_right" src="images/Part1_4.png" style="width:560px;" id="TXOaKdHfq67CWojh" alt="" />
+<ul>
+<li><span class="pidoc_indicator_default" id="TXOaKdHfq67CWojh_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('TXOaKdHfq67CWojh', 'images/Part1_4.png'); pidoc_hideGroup('TXOaKdHfq67CWojh', 4); pidoc_setOpacity('TXOaKdHfq67CWojh_1', 1.0);">The settings</a></li>
+<li><span class="pidoc_indicator" id="TXOaKdHfq67CWojh_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('TXOaKdHfq67CWojh', 'images/Part1_Sep_Formula.png'); pidoc_hideGroup('TXOaKdHfq67CWojh', 4); pidoc_setOpacity('TXOaKdHfq67CWojh_2', 1.0);">What it does (tooltip)</a></li>
+<li><span class="pidoc_indicator" id="TXOaKdHfq67CWojh_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('TXOaKdHfq67CWojh', 'images/Part1_Sep_Profile.png'); pidoc_hideGroup('TXOaKdHfq67CWojh', 4); pidoc_setOpacity('TXOaKdHfq67CWojh_3', 1.0);">Profiles (tooltip)</a></li>
+<li><span class="pidoc_indicator" id="TXOaKdHfq67CWojh_4"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('TXOaKdHfq67CWojh', 'images/Part1_Sep_PixelMath.png'); pidoc_hideGroup('TXOaKdHfq67CWojh', 4); pidoc_setOpacity('TXOaKdHfq67CWojh_4', 1.0);">PixelMath &amp; exit (tooltip)</a></li>
+</ul>
+</div>
 </div>
 <p><strong>Why.</strong> With a dual-band filter on an OSC sensor, Ha light also reaches the green and blue pixels. So G and B are not pure OIII, and SPFC and MGC (with an OIII reference) work on the wrong signal. In an Ha-rich field the green channel can look like an Ha image.</p>
 <p><strong>What it does.</strong> Before SPFC, the script subtracts a fraction of the red (Ha) channel's signal above its median from G and B with PixelMath. Red stays unchanged:</p>
@@ -280,14 +289,14 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
 <p>Example: IMX571 sensor with an Antlia ALP-T filter, kG = 0.09, kB = 0.03. Checked on four different targets with this camera and filter, the factors agreed within &plusmn;0.01. Find them again only when you change camera or filter.</p>
 
 <div class="pidoc_figure">
-<a id="__figure_2__"></a>
-<p><span class="pidoc_figure_title">Figure 2 &mdash;</span>  <strong>The separation expressions in PixelMath</strong></p>
+<a id="__figure_3__"></a>
+<p><span class="pidoc_figure_title">Figure 3 &mdash;</span>  <strong>The separation expressions in PixelMath</strong></p>
 <div class="pidoc_mouseover">
-<img class="pidoc_image_right" src="images/Part1_PixelMath_1.png" style="width:520px;" id="oNaqLm2HBd0HmV7G" alt="" />
+<img class="pidoc_image_right" src="images/Part1_PixelMath_1.png" style="width:520px;" id="7Vh4t4CYD8xGaBFo" alt="" />
 <ul>
-<li><span class="pidoc_indicator_default" id="oNaqLm2HBd0HmV7G_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('oNaqLm2HBd0HmV7G', 'images/Part1_PixelMath_1.png'); pidoc_hideGroup('oNaqLm2HBd0HmV7G', 3); pidoc_setOpacity('oNaqLm2HBd0HmV7G_1', 1.0);">R/K: unchanged</a></li>
-<li><span class="pidoc_indicator" id="oNaqLm2HBd0HmV7G_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('oNaqLm2HBd0HmV7G', 'images/Part1_PixelMath_2.png'); pidoc_hideGroup('oNaqLm2HBd0HmV7G', 3); pidoc_setOpacity('oNaqLm2HBd0HmV7G_2', 1.0);">G: kG</a></li>
-<li><span class="pidoc_indicator" id="oNaqLm2HBd0HmV7G_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('oNaqLm2HBd0HmV7G', 'images/Part1_PixelMath_3.png'); pidoc_hideGroup('oNaqLm2HBd0HmV7G', 3); pidoc_setOpacity('oNaqLm2HBd0HmV7G_3', 1.0);">B: kB</a></li>
+<li><span class="pidoc_indicator_default" id="7Vh4t4CYD8xGaBFo_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('7Vh4t4CYD8xGaBFo', 'images/Part1_PixelMath_1.png'); pidoc_hideGroup('7Vh4t4CYD8xGaBFo', 3); pidoc_setOpacity('7Vh4t4CYD8xGaBFo_1', 1.0);">R/K: unchanged</a></li>
+<li><span class="pidoc_indicator" id="7Vh4t4CYD8xGaBFo_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('7Vh4t4CYD8xGaBFo', 'images/Part1_PixelMath_2.png'); pidoc_hideGroup('7Vh4t4CYD8xGaBFo', 3); pidoc_setOpacity('7Vh4t4CYD8xGaBFo_2', 1.0);">G: kG</a></li>
+<li><span class="pidoc_indicator" id="7Vh4t4CYD8xGaBFo_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('7Vh4t4CYD8xGaBFo', 'images/Part1_PixelMath_3.png'); pidoc_hideGroup('7Vh4t4CYD8xGaBFo', 3); pidoc_setOpacity('7Vh4t4CYD8xGaBFo_3', 1.0);">B: kB</a></li>
 </ul>
 </div>
 </div>
@@ -307,13 +316,13 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
 <p>Profile files are only read for their two numbers. They are never executed.</p>
 
 <div class="pidoc_figure">
-<a id="__figure_3__"></a>
-<p><span class="pidoc_figure_title">Figure 3 &mdash;</span>  <strong>PixelMath instance source code as a profile</strong></p>
+<a id="__figure_4__"></a>
+<p><span class="pidoc_figure_title">Figure 4 &mdash;</span>  <strong>PixelMath instance source code as a profile</strong></p>
 <div class="pidoc_mouseover">
-<img class="pidoc_image_right" src="images/Part1_PixelMath_4.png" style="width:520px;" id="edNXqtjLtAZZnxRs" alt="" />
+<img class="pidoc_image_right" src="images/Part1_PixelMath_4.png" style="width:520px;" id="NbJpBh7EVW2N5X8Z" alt="" />
 <ul>
-<li><span class="pidoc_indicator_default" id="edNXqtjLtAZZnxRs_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('edNXqtjLtAZZnxRs', 'images/Part1_PixelMath_4.png'); pidoc_hideGroup('edNXqtjLtAZZnxRs', 2); pidoc_setOpacity('edNXqtjLtAZZnxRs_1', 1.0);">Instance Source Code button</a></li>
-<li><span class="pidoc_indicator" id="edNXqtjLtAZZnxRs_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('edNXqtjLtAZZnxRs', 'images/Part1_PixelMath_5.png'); pidoc_hideGroup('edNXqtjLtAZZnxRs', 2); pidoc_setOpacity('edNXqtjLtAZZnxRs_2', 1.0);">The source code to save</a></li>
+<li><span class="pidoc_indicator_default" id="NbJpBh7EVW2N5X8Z_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('NbJpBh7EVW2N5X8Z', 'images/Part1_PixelMath_4.png'); pidoc_hideGroup('NbJpBh7EVW2N5X8Z', 2); pidoc_setOpacity('NbJpBh7EVW2N5X8Z_1', 1.0);">Instance Source Code button</a></li>
+<li><span class="pidoc_indicator" id="NbJpBh7EVW2N5X8Z_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('NbJpBh7EVW2N5X8Z', 'images/Part1_PixelMath_5.png'); pidoc_hideGroup('NbJpBh7EVW2N5X8Z', 2); pidoc_setOpacity('NbJpBh7EVW2N5X8Z_2', 1.0);">The source code to save</a></li>
 </ul>
 </div>
 </div>
@@ -385,20 +394,24 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
    <h4 class="pidoc_subsectionTitle">2.5&emsp;<a id="step_mgc"></a>Step 4 &mdash; MGC (MultiscaleGradientCorrection)</h4>
 <p>Runs MGC on each preview with its own gradient scale (default 768, 1024, 2048 and 3072), using the MARS database as reference. Each preview then shows its gradient model; the script pauses 3 seconds on each so you can follow along.</p>
 <p>By default MGC uses L/R/G/B. For a dual-band filter, check <strong>Filter selection</strong> and choose L, Ha, OIII, OIII, together with <a href="#step_spfc">narrowband filters mode</a> in SPFC and, ideally, the <a href="#separation">Ha/OIII separation</a> (<a href="#__figure_1__" class="pidoc_referenceTooltip" onmouseover="pidoc_showReferenceToolTip( this );" onmouseout="pidoc_hideReferenceToolTip();" data-tooltip="[Figure 1]">[1]</a>).</p>
+
+<div class="pidoc_note">
+<p><strong>WBPP can correct gradients too.</strong> WeightedBatchPreprocessing's Local Normalization can run a gradient correction (MGC) on its reference frame. The master light does not record this, so the script cannot detect it; a warning above the MGC, GC and DBE sections of the dialog reminds you of it. If you correct gradients with this script, turn off WBPP's gradient correction, so the gradient is not corrected twice. If WBPP already corrected it, a second correction is often not needed and can remove faint nebulosity: compare the models with <strong>Show uncorrected image</strong> before you apply one, or skip the correction.</p>
+</div>
 <div class="pidoc_subsection" id="__Usage_:_Step_4_mdash_MGC_MultiscaleGradientCorrection_:_Filter_Mismatch_Warning__">
    <h5 class="pidoc_subsectionTitle">2.5.1&emsp;<a id="mismatch"></a>Filter Mismatch Warning</h5>
 
 <div class="pidoc_figure">
-<a id="__figure_4__"></a>
-<p><span class="pidoc_figure_title">Figure 4 &mdash;</span>  <strong>SPFC / MGC filter check</strong></p>
+<a id="__figure_5__"></a>
+<p><span class="pidoc_figure_title">Figure 5 &mdash;</span>  <strong>SPFC / MGC filter check</strong></p>
 <div class="pidoc_mouseover">
-<img class="pidoc_image_right" src="images/Part1_Mismatch_1.png" style="width:420px;" id="k92xMPlv7BTMWS13" alt="" />
+<img class="pidoc_image_right" src="images/Part1_Mismatch_1.png" style="width:420px;" id="yXkRTMSbrHQhA5CY" alt="" />
 <ul>
-<li><span class="pidoc_indicator_default" id="k92xMPlv7BTMWS13_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('k92xMPlv7BTMWS13', 'images/Part1_Mismatch_1.png'); pidoc_hideGroup('k92xMPlv7BTMWS13', 5); pidoc_setOpacity('k92xMPlv7BTMWS13_1', 1.0);">Narrowband SPFC, broadband MGC</a></li>
-<li><span class="pidoc_indicator" id="k92xMPlv7BTMWS13_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('k92xMPlv7BTMWS13', 'images/Part1_Mismatch_3.png'); pidoc_hideGroup('k92xMPlv7BTMWS13', 5); pidoc_setOpacity('k92xMPlv7BTMWS13_2', 1.0);">Dual-band set in SPFC, broadband MGC</a></li>
-<li><span class="pidoc_indicator" id="k92xMPlv7BTMWS13_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('k92xMPlv7BTMWS13', 'images/Part1_Mismatch_2.png'); pidoc_hideGroup('k92xMPlv7BTMWS13', 5); pidoc_setOpacity('k92xMPlv7BTMWS13_3', 1.0);">Broadband SPFC, narrowband MGC</a></li>
-<li><span class="pidoc_indicator" id="k92xMPlv7BTMWS13_4"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('k92xMPlv7BTMWS13', 'images/Part1_Mismatch_4.png'); pidoc_hideGroup('k92xMPlv7BTMWS13', 5); pidoc_setOpacity('k92xMPlv7BTMWS13_4', 1.0);">Broadband set (L-Quad), narrowband MGC</a></li>
-<li><span class="pidoc_indicator" id="k92xMPlv7BTMWS13_5"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('k92xMPlv7BTMWS13', 'images/Part1_Note_DualBand.png'); pidoc_hideGroup('k92xMPlv7BTMWS13', 5); pidoc_setOpacity('k92xMPlv7BTMWS13_5', 1.0);">Note: dual-band set with narrowband MGC</a></li>
+<li><span class="pidoc_indicator_default" id="yXkRTMSbrHQhA5CY_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('yXkRTMSbrHQhA5CY', 'images/Part1_Mismatch_1.png'); pidoc_hideGroup('yXkRTMSbrHQhA5CY', 5); pidoc_setOpacity('yXkRTMSbrHQhA5CY_1', 1.0);">Narrowband SPFC, broadband MGC</a></li>
+<li><span class="pidoc_indicator" id="yXkRTMSbrHQhA5CY_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('yXkRTMSbrHQhA5CY', 'images/Part1_Mismatch_3.png'); pidoc_hideGroup('yXkRTMSbrHQhA5CY', 5); pidoc_setOpacity('yXkRTMSbrHQhA5CY_2', 1.0);">Dual-band set in SPFC, broadband MGC</a></li>
+<li><span class="pidoc_indicator" id="yXkRTMSbrHQhA5CY_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('yXkRTMSbrHQhA5CY', 'images/Part1_Mismatch_2.png'); pidoc_hideGroup('yXkRTMSbrHQhA5CY', 5); pidoc_setOpacity('yXkRTMSbrHQhA5CY_3', 1.0);">Broadband SPFC, narrowband MGC</a></li>
+<li><span class="pidoc_indicator" id="yXkRTMSbrHQhA5CY_4"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('yXkRTMSbrHQhA5CY', 'images/Part1_Mismatch_4.png'); pidoc_hideGroup('yXkRTMSbrHQhA5CY', 5); pidoc_setOpacity('yXkRTMSbrHQhA5CY_4', 1.0);">Broadband set (L-Quad), narrowband MGC</a></li>
+<li><span class="pidoc_indicator" id="yXkRTMSbrHQhA5CY_5"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('yXkRTMSbrHQhA5CY', 'images/Part1_Note_DualBand.png'); pidoc_hideGroup('yXkRTMSbrHQhA5CY', 5); pidoc_setOpacity('yXkRTMSbrHQhA5CY_5', 1.0);">Note: dual-band set with narrowband MGC</a></li>
 </ul>
 </div>
 </div>
@@ -454,14 +467,14 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
    <h5 class="pidoc_subsectionTitle">2.5.4&emsp;<a id="choose_model"></a>Step 4b &mdash; Choose Background Model</h5>
 
 <div class="pidoc_figure">
-<a id="__figure_5__"></a>
-<p><span class="pidoc_figure_title">Figure 5 &mdash;</span>  <strong>Choose background model</strong></p>
+<a id="__figure_6__"></a>
+<p><span class="pidoc_figure_title">Figure 6 &mdash;</span>  <strong>Choose background model</strong></p>
 <div class="pidoc_mouseover">
-<img class="pidoc_image_right" src="images/Part1_MGC.png" style="width:520px;" id="KgwHvTsitu8ESD8F" alt="" />
+<img class="pidoc_image_right" src="images/Part1_MGC.png" style="width:520px;" id="bsfS9i6B9ISB4kN7" alt="" />
 <ul>
-<li><span class="pidoc_indicator_default" id="KgwHvTsitu8ESD8F_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('KgwHvTsitu8ESD8F', 'images/Part1_MGC.png'); pidoc_hideGroup('KgwHvTsitu8ESD8F', 3); pidoc_setOpacity('KgwHvTsitu8ESD8F_1', 1.0);">The window</a></li>
-<li><span class="pidoc_indicator" id="KgwHvTsitu8ESD8F_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('KgwHvTsitu8ESD8F', 'images/Part1_MGC_Stretch.png'); pidoc_hideGroup('KgwHvTsitu8ESD8F', 3); pidoc_setOpacity('KgwHvTsitu8ESD8F_2', 1.0);">Stronger model stretch</a></li>
-<li><span class="pidoc_indicator" id="KgwHvTsitu8ESD8F_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('KgwHvTsitu8ESD8F', 'images/Part1_MGC_Corrected.png'); pidoc_hideGroup('KgwHvTsitu8ESD8F', 3); pidoc_setOpacity('KgwHvTsitu8ESD8F_3', 1.0);">Show corrected image</a></li>
+<li><span class="pidoc_indicator_default" id="bsfS9i6B9ISB4kN7_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('bsfS9i6B9ISB4kN7', 'images/Part1_MGC.png'); pidoc_hideGroup('bsfS9i6B9ISB4kN7', 3); pidoc_setOpacity('bsfS9i6B9ISB4kN7_1', 1.0);">The window</a></li>
+<li><span class="pidoc_indicator" id="bsfS9i6B9ISB4kN7_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('bsfS9i6B9ISB4kN7', 'images/Part1_MGC_Stretch.png'); pidoc_hideGroup('bsfS9i6B9ISB4kN7', 3); pidoc_setOpacity('bsfS9i6B9ISB4kN7_2', 1.0);">Stronger model stretch</a></li>
+<li><span class="pidoc_indicator" id="bsfS9i6B9ISB4kN7_3"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('bsfS9i6B9ISB4kN7', 'images/Part1_MGC_Corrected.png'); pidoc_hideGroup('bsfS9i6B9ISB4kN7', 3); pidoc_setOpacity('bsfS9i6B9ISB4kN7_3', 1.0);">Show corrected image</a></li>
 </ul>
 </div>
 </div>
@@ -517,15 +530,33 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
 <p>Opens the MGC tool with the selected preview's settings, for manual testing.</p>
 </dd>
 <dt>
+<p>Continue without correction</p>
+</dt>
+<dd>
+<p>Only when the <strong>SH Lazy Workflow Master</strong> runs Part 1 with Part 2: applies nothing and lets Part 2 start, for example when WBPP already corrected the gradient.</p>
+</dd>
+<dt>
 <p>Close</p>
 </dt>
 <dd>
-<p>Leaves the image unchanged.</p>
+<p>Leaves the image unchanged. In the Master, the run then stops before Part 2.</p>
 </dd>
 </dl>
 
 <div class="pidoc_subsection" id="__Usage_:_Step_4_mdash_MGC_MultiscaleGradientCorrection_:_Step_4b_mdash_Choose_Background_Model_:_Edge_Correction__">
    <h5 class="pidoc_subsectionTitle">2.5.4.1&emsp;<a id="edge_correction"></a>Edge Correction</h5>
+
+<div class="pidoc_figure">
+<a id="__figure_7__"></a>
+<p><span class="pidoc_figure_title">Figure 7 &mdash;</span>  <strong>Edge correction</strong></p>
+<div class="pidoc_mouseover">
+<img class="pidoc_image_right" src="images/Part1_Edge_1.png" style="width:520px;" id="J2kjLBGs0jMpL6Tc" alt="" />
+<ul>
+<li><span class="pidoc_indicator_default" id="J2kjLBGs0jMpL6Tc_1"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('J2kjLBGs0jMpL6Tc', 'images/Part1_Edge_1.png'); pidoc_hideGroup('J2kjLBGs0jMpL6Tc', 2); pidoc_setOpacity('J2kjLBGs0jMpL6Tc_1', 1.0);">Edge models in the list</a></li>
+<li><span class="pidoc_indicator" id="J2kjLBGs0jMpL6Tc_2"></span><a href="javascript:void(0);" onmouseover="pidoc_setImgSrc('J2kjLBGs0jMpL6Tc', 'images/Part1_Edge_2.png'); pidoc_hideGroup('J2kjLBGs0jMpL6Tc', 2); pidoc_setOpacity('J2kjLBGs0jMpL6Tc_2', 1.0);">Edge correction (tooltip)</a></li>
+</ul>
+</div>
+</div>
 <p>MGC's edge correction reshapes the gradient model near the image borders, where a large-scale model is least reliable. Most images don't need it. Try it when the corrected image (<strong>Show corrected image</strong>) still shows brighter or darker borders or corners.</p>
 <p>Choose the best scale and scale factors first. Then select that model, tick one or more aggressiveness values and click <strong>Run MGC</strong>. Each value makes a new model with the selected model's settings, named like it plus <span class="pidoc_code">_E1,</span> <span class="pidoc_code">_E2</span> or <span class="pidoc_code">_E3,</span> for example <span class="pidoc_code">BM_2048_ASF_E2.</span> It appears in the list right below the selected model, indented, ready to compare and apply. Values already made for that model are greyed out.</p>
 
@@ -600,8 +631,9 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
 <div style="text-align:center;">
 <img style="width:520px;" src="images/Part1_GC.png" alt=""/>
 </div>
-<p>It works like <a href="#choose_model">Choose background model</a>: <strong>Apply</strong> copies the selected preview to the main image, <strong>Remove GC previews and model windows after applying</strong> is on by default, and <strong>Open GC tool instead</strong> opens GC with that preview's settings.</p>
+<p>It works like <a href="#choose_model">Choose background model</a>: <strong>Apply</strong> copies the selected preview to the main image, <strong>Remove GC previews and model windows after applying</strong> is on by default, <strong>Open GC tool instead</strong> opens GC with that preview's settings, and in the Master <strong>Continue without correction</strong> goes on with Part 2 without applying a result.</p>
 <p><strong>Show gradient models (same stretch for all)</strong> is for display only: clicking a result then brings its model window to the front instead of its preview, and both models get one shared stretch so they can be compared. Unchecked, the previews show again and the model windows get their own stretch back. <strong>Apply</strong> always uses the corrected preview.</p>
+<p><strong>Show uncorrected image (same stretch)</strong> is display only too: it shows the image before correction with the stretch of the selected result's preview, so ticking and unticking it shows what that result removes. Picking another result shows its preview again.</p>
 
 <div class="pidoc_note">
 <p>Close old <span class="pidoc_code">GC_gradient_model</span> windows before running GC. Otherwise GC numbers the new models differently and their names no longer match the preview names. The result panel still shows each preview's own model.</p>
@@ -693,7 +725,7 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
    <h4 class="pidoc_subsectionTitle">3.3&emsp;<a id="buttons"></a>The Button Bar</h4>
 
 <div style="text-align:center;">
-<img style="width:480px;" src="images/Part1_3.png" alt=""/>
+<img style="width:600px;" src="images/Part1_3.png" alt=""/>
 </div>
 <p>The buttons at the bottom of the dialog, from left to right:</p>
 
@@ -816,7 +848,7 @@ Pleiades Astrophoto, <em>MultiscaleGradientCorrection &mdash; Dual-Band OSC Imag
 </div>
 
 <div id="footer">
-   <p>Generated by the PixInsight Documentation Compiler script version 1.8.1 on 2026-12-17 00:36:21 UTC</p>
+   <p>Generated by the PixInsight Documentation Compiler script version 1.8.1 on 2026-12-18 21:13:46 UTC</p>
 </div>
 <br/>
 <br/>

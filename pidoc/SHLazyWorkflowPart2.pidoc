@@ -61,11 +61,11 @@
 
       \figure[numbered: part2_dialog] {
          \figtag \s { Part 2 dialog }
-         \imageselect[menupos:right, imageWidth:400px] {
-            images/Part2_0.png { Overview (sections collapsed) }
+         \imageselect[menupos:right, imageWidth:720px] {
+            images/Part2_0.png { Overview (all sections expanded) }
             images/Part2_1.png { Default settings }
             images/Part2_3.png { Narrowband filter mode (SPCC section) }
-            images/Part2_4.png { MAS preview and StarNet2 }
+            images/Part2_4.png { MAS preview, SXT, StarNet2, MLDenoise and NXT }
          }
       }
 
@@ -120,6 +120,10 @@
       So the finder avoids dark nebulae on its own. Faint IFN (integrated
       flux nebula) or galactic cirrus can still pull the pick. For that
       there are the pre-check, the dust map and exclusion zones.
+
+      \center {
+         \image[width:520px] images/Part2_Precheck_Tip.png
+      }
 
       \subsection { \label precheck Background Pre-check } {
 
@@ -289,6 +293,10 @@
       dialog: ML Version, Sharpen Stars, Adjust Star Halos, Sharpen
       Nonstellar, PSF Diameter and Tile Overlap. Skipped if BlurXTerminator
       isn't installed.
+
+      \center {
+         \image[width:600px] images/Part2_PSF_Tip.png
+      }
 
       \warning {
          \s {PSF Diameter} is only used when \s {Automatic PSF} is unchecked.

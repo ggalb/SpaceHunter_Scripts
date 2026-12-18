@@ -77,9 +77,8 @@
 
       \figure[numbered: part1_dialog] {
          \figtag \s { Part 1 dialog }
-         \imageselect[menupos:right, imageWidth:400px] {
-            images/Part1_0.png { Overview }
-            images/Part1_1.png { Default settings }
+         \imageselect[menupos:right, imageWidth:720px] {
+            images/Part1_1.png { Overview, default settings }
             images/Part1_2.png { Dual-band filter: narrowband mode, Ha/OIII
                                  separation and MGC filter selection }
          }
@@ -166,8 +165,14 @@
 
       \subsection { \label separation Step 2a --- Ha/OIII Separation (dual-band only) } {
 
-         \center {
-            \image[width:560px] images/Part1_4.png
+         \figure[numbered: separation_settings] {
+            \figtag \s { Ha/OIII separation settings }
+            \imageselect[menupos:right, imageWidth:560px] {
+               images/Part1_4.png { The settings }
+               images/Part1_Sep_Formula.png { What it does (tooltip) }
+               images/Part1_Sep_Profile.png { Profiles (tooltip) }
+               images/Part1_Sep_PixelMath.png { PixelMath \& exit (tooltip) }
+            }
          }
 
          \s {Why.} With a dual-band filter on an OSC sensor, Ha light also
@@ -308,6 +313,18 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
       \s {Filter selection} and choose L, Ha, OIII, OIII, together with
       \lref step_spfc {narrowband filters mode} in SPFC and, ideally, the
       \lref separation {Ha/OIII separation} (\figref part1_dialog).
+
+      \note {
+         \s {WBPP can correct gradients too.} WeightedBatchPreprocessing's
+         Local Normalization can run a gradient correction (MGC) on its
+         reference frame. The master light does not record this, so the
+         script cannot detect it; a warning above the MGC, GC and DBE
+         sections of the dialog reminds you of it. If you correct gradients with this script, turn off WBPP's
+         gradient correction, so the gradient is not corrected twice. If WBPP
+         already corrected it, a second correction is often not needed and
+         can remove faint nebulosity: compare the models with \s {Show
+         uncorrected image} before you apply one, or skip the correction.
+      }
 
       \subsection { \label mismatch Filter Mismatch Warning } {
 
@@ -474,10 +491,24 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
                               default. }
             { Open MGC tool instead } { Opens the MGC tool with the selected
                               preview's settings, for manual testing. }
-            { Close }       { Leaves the image unchanged. }
+            { Continue without correction } { Only when the
+                              \s {SH Lazy Workflow Master} runs Part 1 with
+                              Part 2: applies nothing and lets Part 2 start,
+                              for example when WBPP already corrected the
+                              gradient. }
+            { Close }       { Leaves the image unchanged. In the Master, the
+                              run then stops before Part 2. }
          }
 
          \subsection { \label edge_correction Edge Correction } {
+
+            \figure[numbered: edge_models] {
+               \figtag \s { Edge correction }
+               \imageselect[menupos:right, imageWidth:520px] {
+                  images/Part1_Edge_1.png { Edge models in the list }
+                  images/Part1_Edge_2.png { Edge correction (tooltip) }
+               }
+            }
 
             MGC's edge correction reshapes the gradient model near the image
             borders, where a large-scale model is least reliable. Most images
@@ -559,14 +590,21 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
       It works like
       \lref choose_model {Choose background model}: \s {Apply} copies the
       selected preview to the main image, \s {Remove GC previews and model
-      windows after applying} is on by default, and \s {Open GC tool
-      instead} opens GC with that preview's settings.
+      windows after applying} is on by default, \s {Open GC tool
+      instead} opens GC with that preview's settings, and in the Master
+      \s {Continue without correction} goes on with Part 2 without applying
+      a result.
 
       \s {Show gradient models (same stretch for all)} is for display only:
       clicking a result then brings its model window to the front instead of
       its preview, and both models get one shared stretch so they can be
       compared. Unchecked, the previews show again and the model windows get
       their own stretch back. \s {Apply} always uses the corrected preview.
+
+      \s {Show uncorrected image (same stretch)} is display only too: it shows
+      the image before correction with the stretch of the selected result's
+      preview, so ticking and unticking it shows what that result removes.
+      Picking another result shows its preview again.
 
       \note {
          Close old \c GC_gradient_model windows before running GC. Otherwise

@@ -167,11 +167,23 @@
          { Part 1 runs: plate solve, SPFC, previews, MGC (or GC). }
          { Part 1's \e {Choose background model} panel (or \e {Choose GC
            result}) opens. This is the one moment the run waits for you. }
-         { After \s Apply, Part 2 starts by itself. On an image that was not
+         { After \s Apply, Part 2 starts by itself. To go on without a
+           gradient correction (for example when WBPP already corrected the
+           gradient), click \s {Continue without correction} in the panel. On an image that was not
            plate solved at the start, its background pre-check comes now,
            because the dust map needs the image's coordinates. }
          { Part 2 runs to the end. }
       }
+
+      The panel is Part 1's own, with all its options: compare the models
+      with \s {Show corrected image} and \s {Show uncorrected image}, run MGC
+      at another scale (\s {Add scale}), or try MGC's \s {Edge correction}
+      on the selected model when the corners or borders still look brighter
+      or darker. These run while the panel stays open; the Master waits until
+      you click \s Apply or \s {Continue without correction}. For details
+      see \e {Step 4b --- Choose Background Model} and \e {Edge Correction}
+      (GC: \e {Step 5 --- GC}) in the
+      \sref {SH Lazy Workflow Part 1} {Part 1} manual.
 
       If MGC fails (for example where the MARS database has no data), Part 1
       falls back to GradientCorrection as usual, and the Master waits for
@@ -190,7 +202,12 @@
            DBE, then run the Master again. }
          { \s {The panel is closed without Apply,} or the MGC / GC tool is
            opened instead: nothing was applied. Apply a gradient correction,
-           then run the Master again. }
+           then run the Master again. (\s {Continue without correction} in
+           the panel does not stop the run.) }
+      }
+
+      \center {
+         \image[width:520px] images/Master_Panel.png
       }
 
       In each case the next run sees what was done and preselects
