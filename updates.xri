@@ -10,14 +10,19 @@
    </description>
    <!-- PixInsight 1.9.6 build 1723 and later (signed ImageSolver engine library). -->
    <platform os="all" arch="noarch" version="1.9.6-0.1723:1.9.6">
-      <package fileName="SpaceHunter_Scripts_20261209.zip" sha1="0fb92ff70db30bb71aca163c46427fbb892a9827" type="script" releaseDate="20261209" title="Space Hunter Scripts 20261209">
+      <package fileName="SpaceHunter_Scripts_20261218.zip" sha1="3bae7906b70481de10bea9241f840e38ecf55a5b" type="script" releaseDate="20261218" title="Space Hunter Scripts 20261218">
          <description>
             <p>Changelog (requires PixInsight 1.9.6 build 1723 or later):</p>
             <p>Compliance with the Certified PixInsight Developer Program (CPDP) Rules, version 1.0.2.</p>
             <p>All scripts code-signed by a Certified PixInsight Developer (GeorgAlbrecht-SpaceHunter).</p>
-            <p>Part 1 v2.7.33, Master v1.0.1; unchanged: Part 2 v2.4.27, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.</p>
-            <p>Fix: Part 1 and Master failed with &quot;Invalid code signature&quot; on PixInsight 1.9.6 build 1723 (ImageSolver changed).</p>
-            <p>Part 1 and Master now use PixInsight&apos;s signed ImageSolver engine library: ImageSolver updates no longer break their signatures.</p>
+            <p>Part 1 v2.7.40, Part 2 v2.4.31, Master v1.0.8; unchanged: +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.</p>
+            <p>Part 1 and Part 2: dialogs in two columns (fit laptop screens).</p>
+            <p>Part 1: note on WBPP Local Normalization gradient correction (avoid a second correction).</p>
+            <p>Part 1: MGC edge correction (1-3) for the selected model in the model panel; automatic-scale-factor models renamed _ASF.</p>
+            <p>Part 1: &quot;Show uncorrected image&quot; in the model and GC result panels.</p>
+            <p>Part 2: info lines in the AutoColor and Auto Display Stretch sections.</p>
+            <p>Master: &quot;Continue without correction&quot; in the model / GC panel runs Part 2 without a gradient step.</p>
+            <p>Manuals updated.</p>
             <p>Full changelog: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/CHANGELOG.md</p>
          </description>
          <remove>
@@ -76,4 +81,4 @@
       </package>
    </platform>
 </xri>
-<Signature developerId="GeorgAlbrecht-SpaceHunter" timestamp="2026-12-10T00:40:01.754Z" encoding="Base64">yheHH7kwckgNRo9YHLirYjBKhc5FkE7AB6M9sDn2aQbIM7xauYgFV1gyeE5tEw0+XSLv77FP8AX7Mm8G03naBg==</Signature>
+<Signature developerId="GeorgAlbrecht-SpaceHunter" timestamp="2026-12-18T21:56:54.468Z" encoding="Base64">AcZMTBAfVxWesmgfXdcUA5MUlfF44umcRn8OlzuCPEhmoeJpXJ7Y7aniAumlql8HB1VitqXs/oR2Org6CaqvCA==</Signature>
