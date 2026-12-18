@@ -4,7 +4,12 @@
 Changelog (requires PixInsight 1.9.6 build 1723 or later):
 Compliance with the Certified PixInsight Developer Program (CPDP) Rules, version 1.0.2.
 All scripts code-signed by a Certified PixInsight Developer (GeorgAlbrecht-SpaceHunter).
-Part 1 v2.7.33, Master v1.0.1; unchanged: Part 2 v2.4.27, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.
-Fix: Part 1 and Master failed with "Invalid code signature" on PixInsight 1.9.6 build 1723 (ImageSolver changed).
-Part 1 and Master now use PixInsight's signed ImageSolver engine library: ImageSolver updates no longer break their signatures.
+Part 1 v2.7.40, Part 2 v2.4.31, Master v1.0.8; unchanged: +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.
+Part 1 and Part 2: dialogs in two columns (fit laptop screens).
+Part 1: note on WBPP Local Normalization gradient correction (avoid a second correction).
+Part 1: MGC edge correction (1-3) for the selected model in the model panel; automatic-scale-factor models renamed _ASF.
+Part 1: "Show uncorrected image" in the model and GC result panels.
+Part 2: info lines in the AutoColor and Auto Display Stretch sections.
+Master: "Continue without correction" in the model / GC panel runs Part 2 without a gradient step.
+Manuals updated.
 Full changelog: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/CHANGELOG.md

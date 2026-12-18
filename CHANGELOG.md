@@ -4,6 +4,33 @@ Newest release first. Each script's source file also has a detailed change log i
 
 ---
 
+## 18 December 2026 (V8, PixInsight 1.9.6 build 1723 or later, code-signed)
+
+**Part 1 (v2.7.40):**
+
+- Dialog in two columns (the single column was too tall for laptop screens): ImageSolver and SPFC on the left, Previews, MGC, GC and DBE on the right.
+- Note with a warning icon at the top of the right column: if WBPP's Local Normalization gradient correction was enabled during stacking, the gradient is already corrected, and a second correction can remove faint nebulosity.
+- MGC edge correction in the model panel: "Edge correction [1] [2] [3] Run MGC" for the selected model makes BM_<scale>_E<n>, listed indented below its plain model, to compare before you apply.
+- Automatic-scale-factor models are named BM_<scale>_ASF (was _autoSF).
+- Model panel and GC result panel: "Show uncorrected image (same stretch)", to compare the result with the image before correction.
+
+**Part 2 (v2.4.31):**
+
+- Dialog in two columns, as Part 1.
+- AutoColor and Auto Display Stretch sections show an info line (expanded, they were empty).
+
+**Master (v1.0.8):**
+
+- Contains Part 1 v2.7.40 and Part 2 v2.4.31.
+- Model panel and GC result panel get a "Continue without correction" button: Part 2 runs without a gradient step (for images already corrected in WBPP). Close still stops before Part 2.
+- Start dialog: the WBPP note, and Part 1 + Part 2 now reads "Part 2 starts after Apply or Continue".
+
+**General:**
+
+- Manuals updated: two-column dialogs, WBPP note, edge correction, uncorrected view, Continue button, Ha/OIII separation tooltips; new screenshots.
+
+---
+
 ## 9 December 2026 (V8, PixInsight 1.9.6 build 1723 or later, code-signed)
 
 **Part 1 (v2.7.33) and Master (v1.0.1):**
