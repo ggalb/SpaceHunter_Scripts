@@ -208,9 +208,7 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
          in G and B (tested on a Sadr dual-band master). It also runs too
          late, because SPFC comes before MGC and already needs clean G and
          B. That is why Part 1 keeps its own separation and does not offer
-         that mode. MGC's own estimate of the factors on that master
-         (kG 0.105, kB 0.034) came out close to the profile values found
-         as described below.
+         that mode.
 
          \subsection { \label sep_factors Finding the Factors } {
 
