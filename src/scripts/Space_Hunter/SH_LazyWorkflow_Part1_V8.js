@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.40<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.41<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.40
+// Space Hunter Lazy Workflow Part 1 v2.7.41
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -277,6 +277,11 @@
 //       main view's own stretch comes back when it is unticked, another
 //       result is picked, Show gradient models is ticked or the panel
 //       closes (Georg 2026-12-17).
+// v2.7.41: No "White ref" log lines (SPFC uses no white reference; the
+//       hidden combo always showed Average Spiral Galaxy). MGC console
+//       warning "Low correlation (below 0.75)": the PI console ate the bare
+//       "<". Note at runSeparation() why MGC's Dual narrowband mode is not
+//       used (Georg 2026-12-20).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -508,7 +513,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.40"
+#define SCRIPT_VERSION "v2.7.41"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -3133,14 +3138,12 @@ function selectEquipment()
    // Defaults are kept too (the manual: settings are saved when you run).
    WorkflowParameters.saveUserPrefs();
 
-   // Log selections
-   var wr = whiteRefList[WorkflowParameters.selectedWhiteRefIdx];
+   // Log selections (no white reference: SPFC doesn't use one)
    var cam = cameraList[WorkflowParameters.selectedCameraIdx];
    var flt = filterList[WorkflowParameters.selectedFilterIdx];
    var gray = grayFilterList[WorkflowParameters.selectedGrayIdx];
 
-   console.writeln("\nSelected white reference: " + wr.label);
-   console.writeln("Selected camera: " + cam.label);
+   console.writeln("\nSelected camera: " + cam.label);
    console.writeln("Selected gray filter: " + gray.label);
    console.writeln("Selected RGB filters: " + flt.label + " [" + flt.type + "]");
    console.writeln("  R: " + flt.redName);
@@ -3717,6 +3720,13 @@ function channelMedian(image, c)
    return m;
 }
 
+// Why not MGC's Dual narrowband mode (PI 1.9.6 build 1725): MGC cleans the
+// channels only to compute its gradient models - its output still carries
+// the Ha in G and B (tested on a Sadr dual-band master 2026-12-19) - and it
+// runs after SPFC, which already needs clean G/B. Its own kG/kB estimate
+// (Sadr 0.1046 / 0.0343) agrees with the profile values. Measuring kG/kB
+// from the image itself failed on 3 masters (2026-12-20): OIII and
+// gradients bias it, so the factors stay per camera/filter profile.
 function runSeparation()
 {
    console.writeln("\n" + "=".repeat(80));
@@ -3807,7 +3817,6 @@ function runSPFC(afterSeparation)
 
    console.writeln("  No SPFC found in history - proceeding with calibration\n");
 
-   var wr = whiteRefList[WorkflowParameters.selectedWhiteRefIdx];
    var cam = cameraList[WorkflowParameters.selectedCameraIdx];
    var flt = filterList[WorkflowParameters.selectedFilterIdx];
 
@@ -3829,14 +3838,12 @@ function runSPFC(afterSeparation)
       if (!redData)   throw new Error("Red filter not found: " + flt.redName);
       if (!greenData) throw new Error("Green filter not found: " + flt.greenName);
       if (!blueData)  throw new Error("Blue filter not found: " + flt.blueName);
-      console.writeln("White ref:  " + wr.name);
       console.writeln("Camera QE:  " + cam.xspdName + " (" + qeCurve.length + " chars)");
       console.writeln("Gray:       " + gray.name + " (" + grayData.length + " chars)");
       console.writeln("Red filter: " + flt.redName + " (" + redData.length + " chars)");
       console.writeln("Green:      " + flt.greenName + " (" + greenData.length + " chars)");
       console.writeln("Blue:       " + flt.blueName + " (" + blueData.length + " chars)");
    } else {
-      console.writeln("White ref:  " + wr.name);
       console.writeln("Camera QE:  " + cam.xspdName + " (" + qeCurve.length + " chars)");
       console.writeln("Filter curves: not used in narrowband mode");
    }
@@ -4193,7 +4200,7 @@ function mgcLogFactors(f)
       if (f.corr[c] < MGC_LOW_CORRELATION)
          low.push("RGB"[c]);
    if (low.length > 0)
-      console.warningln("⚠  Low correlation (< " + MGC_LOW_CORRELATION.toFixed(2) + ") in " +
+      console.warningln("⚠  Low correlation (below " + MGC_LOW_CORRELATION.toFixed(2) + ") in " +
          low.join("/") + ": the automatic factor there is uncertain - compare with the 1.0 model.");
 }
 

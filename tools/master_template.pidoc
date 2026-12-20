@@ -146,8 +146,8 @@
 
       After \s OK, Part 1's dialog opens, then Part 2's (for
       \e {Part 1 + Part 2}). Both are the dialogs of the single scripts.
-      Part 2's camera, filter set and white reference start with what you
-      chose for SPFC in Part 1, if Part 2's list has the same entry; check
+      Part 2's camera and filter set (or narrowband values) start with what
+      you chose for SPFC in Part 1, if Part 2's list has the same entry; check
       them before you click OK. \s Cancel in any dialog ends the Master
       without changing the image.
 

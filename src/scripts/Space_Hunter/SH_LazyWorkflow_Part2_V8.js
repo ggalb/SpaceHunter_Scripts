@@ -1,7 +1,7 @@
 #engine v8
 #feature-id SHLazyWorkflowPart2 : Space_Hunter > SH Lazy Workflow Part 2
 #feature-icon  @script_icons_dir/SH_WorkFlow2.svg
-#feature-info Space Hunter Lazy Workflow Part 2 v2.4.31<br/>\
+#feature-info Space Hunter Lazy Workflow Part 2 v2.4.32<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 2 v2.4.31
+// Space Hunter Lazy Workflow Part 2 v2.4.32
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -220,6 +220,9 @@
 //       an empty gap (no controls) (Georg 2026-12-17).
 // v2.4.31: Same for Auto Display Stretch, the last section without
 //       content (Georg 2026-12-17).
+// v2.4.32: SPCC uses its own defaults for psfAllowClusteredSources and
+//       psfGrowth (were SPFC's false / 1.75). Tested on 3 targets: white
+//       balance change < 1 %, fit sigma 0.6-2 % lower (Georg 2026-12-19).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -243,7 +246,7 @@ CoreApplication.ensureMinimumVersion(1, 9, 6);
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 2"
-#define SCRIPT_VERSION "v2.4.31"
+#define SCRIPT_VERSION "v2.4.32"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -4064,9 +4067,7 @@ function runSPCC()
     P.psfNoiseReductionFilterRadius = 0;
     P.psfMinStructureSize = 0;
     P.psfMinSNR = 40.0;
-    P.psfAllowClusteredSources = false;
     P.psfType = SpectrophotometricColorCalibration.PSFType_Auto;
-    P.psfGrowth = 1.75;
     P.psfMaxStars = 24576;
     P.psfSearchTolerance = 4.0;
     P.psfChannelSearchTolerance = 2.0;

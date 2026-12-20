@@ -201,6 +201,17 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
          already applied (undo SPFC in History Explorer first). If the
          separation itself fails, the script stops.
 
+         \s {Why not MGC's Dual narrowband mode.} Since PixInsight 1.9.6
+         build 1725, MGC has a \s {Dual narrowband} mode with its own Ha
+         leakage factors. It cleans the channels only to compute the
+         gradient models: the corrected image still carries the Ha signal
+         in G and B (tested on a Sadr dual-band master). It also runs too
+         late, because SPFC comes before MGC and already needs clean G and
+         B. That is why Part 1 keeps its own separation and does not offer
+         that mode. MGC's own estimate of the factors on that master
+         (kG 0.105, kB 0.034) came out close to the profile values found
+         as described below.
+
          \subsection { \label sep_factors Finding the Factors } {
 
             The factors kG and kB depend on your camera and filter, not on the
@@ -221,7 +232,7 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
             }
 
             Example: IMX571 sensor with an Antlia ALP-T filter,
-            kG = 0.09, kB = 0.03. Checked on four different targets with this
+            kG = 0.10, kB = 0.03. Checked on four different targets with this
             camera and filter, the factors agreed within &plusmn;0.01. Find
             them again only when you change camera or filter.
 

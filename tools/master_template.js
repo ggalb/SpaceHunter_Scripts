@@ -57,6 +57,9 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.9:  Part 2's white reference is no longer overwritten by Part 1's
+//          (hidden, always Average Spiral Galaxy). Built on Part 1 v2.7.41 /
+//          Part 2 v2.4.32.
 // v1.0.8:  Built on Part 1 v2.7.40 (GC result panel: Show uncorrected image).
 // v1.0.7:  Built on Part 2 v2.4.31 (Auto Display Stretch info line).
 // v1.0.6:  Built on Part 2 v2.4.30 (AutoColor section info line).
@@ -148,8 +151,10 @@ var Parameters = shmPrefixedParameters(PIParameters, "P2_");
 // ------------------------------------------------------------
 
 // Databases + saved settings. eq = Part 1's SPFC equipment (or null): used
-// for camera, filter set, white reference and narrowband values when Part 2
-// has the same entry, so SPCC starts with what SPFC used.
+// for camera, filter set and narrowband values when Part 2 has the same
+// entry, so SPCC starts with what SPFC used. Not the white reference: SPFC
+// uses none, and Part 1's hidden combo would overwrite Part 2's choice
+// (v1.0.9).
 function shmPrepare(eq)
 {
    parseFiltersXSPD();
@@ -177,9 +182,6 @@ function shmPrepare(eq)
       if (shIndexBy(cameraList, "xspdName", eq.camera) >= 0) {
          W.selectedCameraName = eq.camera; taken.push("camera");
       } else kept.push("camera");
-      if (shIndexBy(whiteRefList, "name", eq.whiteRef) >= 0) {
-         W.selectedWhiteRefName = eq.whiteRef; taken.push("white reference");
-      } else kept.push("white reference");
       W.enableNarrowband = eq.narrowband;
       if (eq.narrowband) {
          W.nbRedWavelength   = eq.nb[0]; W.nbRedBandwidth   = eq.nb[1];
@@ -656,13 +658,11 @@ function shmRun(partTwoFollows)
 function shmEquipment()
 {
    var W = WorkflowParameters;
-   var cam = cameraList[W.selectedCameraIdx], flt = filterList[W.selectedFilterIdx],
-       wr = whiteRefList[W.selectedWhiteRefIdx];
+   var cam = cameraList[W.selectedCameraIdx], flt = filterList[W.selectedFilterIdx];
    return {
       enableSPFC: W.enableSPFC,
       camera:     cam ? cam.xspdName : "",
       filterLabel: flt ? flt.label : "",
-      whiteRef:   wr ? wr.name : "",
       narrowband: W.enableNarrowband,
       nb: [ W.nbRedWavelength, W.nbRedBandwidth, W.nbGreenWavelength,
             W.nbGreenBandwidth, W.nbBlueWavelength, W.nbBlueBandwidth ]

@@ -2,9 +2,9 @@
 
 #feature-id SHLazyWorkflowMaster : Space_Hunter > SH Lazy Workflow Master
 #feature-icon  @script_icons_dir/SH_Master.svg
-#feature-info Space Hunter Lazy Workflow Master v1.0.8<br/>\
+#feature-info Space Hunter Lazy Workflow Master v1.0.9<br/>\
    <br/>\
-   Runs SH Lazy Workflow Part 1 (v2.7.40) and Part 2 (v2.4.31) as one workflow.<br/>\
+   Runs SH Lazy Workflow Part 1 (v2.7.41) and Part 2 (v2.4.32) as one workflow.<br/>\
    Part 2 continues right after a background model or GC result is applied<br/>\
    in Part 1's chooser panel. Stops after opening DBE, and picks up where<br/>\
    the image was left (re-run marks and History Explorer).<br/>\
@@ -13,13 +13,13 @@
    AutoColor.js Copyright &copy; 2016 Hartmut V. Bornemann. Used with written permission.
 
 // ============================================================
-// Space Hunter Lazy Workflow Master v1.0.8
+// Space Hunter Lazy Workflow Master v1.0.9
 //
 // GENERATED FILE - DO NOT EDIT. Built by build_master.py from:
-//   SH_LazyWorkflow_Part1_V8.js v2.7.40  (sha1 9feb44002a813768a146257ec4b3d47ac285587c)
-//   SH_LazyWorkflow_Part2_V8.js v2.4.31  (sha1 ea51747496d4d409d60b82d4c2bbea66cde048af)
+//   SH_LazyWorkflow_Part1_V8.js v2.7.41  (sha1 2e91495ee0d3a2f24993080ce0f5438c9def11fd)
+//   SH_LazyWorkflow_Part2_V8.js v2.4.32  (sha1 cd9faed4ca62f3d0d34b8b803eb4468f05602450)
 //   source folder: src/scripts/Space_Hunter
-//   built 2026-12-18
+//   built 2026-12-20
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // All acknowledgments of Part 1 and Part 2 apply (see their headers,
@@ -60,6 +60,9 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.9:  Part 2's white reference is no longer overwritten by Part 1's
+//          (hidden, always Average Spiral Galaxy). Built on Part 1 v2.7.41 /
+//          Part 2 v2.4.32.
 // v1.0.8:  Built on Part 1 v2.7.40 (GC result panel: Show uncorrected image).
 // v1.0.7:  Built on Part 2 v2.4.31 (Auto Display Stretch info line).
 // v1.0.6:  Built on Part 2 v2.4.30 (AutoColor section info line).
@@ -113,7 +116,7 @@
 CoreApplication.ensureMinimumVersion(1, 9, 6);
 
 #define SHM_NAME    "Space Hunter Lazy Workflow Master"
-#define SHM_VERSION "v1.0.8"
+#define SHM_VERSION "v1.0.9"
 // Manual folder = MENU name (Dialog.browseScriptDocumentation), not the ID.
 var SHM_DOC_NAME = "SH Lazy Workflow Master";
 
@@ -136,13 +139,13 @@ function shmPrefixedParameters(P, prefix)
 
 
 // ############################################################
-// PART 2 - SH Lazy Workflow Part 2 v2.4.31 (unchanged copy)
+// PART 2 - SH Lazy Workflow Part 2 v2.4.32 (unchanged copy)
 // ############################################################
 var SHM_Part2 = (function(PIParameters) {
 var Parameters = shmPrefixedParameters(PIParameters, "P2_");
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 2 v2.4.31
+// Space Hunter Lazy Workflow Part 2 v2.4.32
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -345,6 +348,9 @@ var Parameters = shmPrefixedParameters(PIParameters, "P2_");
 //       an empty gap (no controls) (Georg 2026-12-17).
 // v2.4.31: Same for Auto Display Stretch, the last section without
 //       content (Georg 2026-12-17).
+// v2.4.32: SPCC uses its own defaults for psfAllowClusteredSources and
+//       psfGrowth (were SPFC's false / 1.75). Tested on 3 targets: white
+//       balance change < 1 %, fit sigma 0.6-2 % lower (Georg 2026-12-19).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -368,7 +374,7 @@ CoreApplication.ensureMinimumVersion(1, 9, 6);
 // ============================================================
 
 #define P2_SCRIPT_NAME    "Space Hunter Lazy Workflow Part 2"
-#define P2_SCRIPT_VERSION "v2.4.31"
+#define P2_SCRIPT_VERSION "v2.4.32"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -4189,9 +4195,7 @@ function runSPCC()
     P.psfNoiseReductionFilterRadius = 0;
     P.psfMinStructureSize = 0;
     P.psfMinSNR = 40.0;
-    P.psfAllowClusteredSources = false;
     P.psfType = SpectrophotometricColorCalibration.PSFType_Auto;
-    P.psfGrowth = 1.75;
     P.psfMaxStars = 24576;
     P.psfSearchTolerance = 4.0;
     P.psfChannelSearchTolerance = 2.0;
@@ -5179,8 +5183,10 @@ function shBanner()
 // ------------------------------------------------------------
 
 // Databases + saved settings. eq = Part 1's SPFC equipment (or null): used
-// for camera, filter set, white reference and narrowband values when Part 2
-// has the same entry, so SPCC starts with what SPFC used.
+// for camera, filter set and narrowband values when Part 2 has the same
+// entry, so SPCC starts with what SPFC used. Not the white reference: SPFC
+// uses none, and Part 1's hidden combo would overwrite Part 2's choice
+// (v1.0.9).
 function shmPrepare(eq)
 {
    parseFiltersXSPD();
@@ -5208,9 +5214,6 @@ function shmPrepare(eq)
       if (shIndexBy(cameraList, "xspdName", eq.camera) >= 0) {
          W.selectedCameraName = eq.camera; taken.push("camera");
       } else kept.push("camera");
-      if (shIndexBy(whiteRefList, "name", eq.whiteRef) >= 0) {
-         W.selectedWhiteRefName = eq.whiteRef; taken.push("white reference");
-      } else kept.push("white reference");
       W.enableNarrowband = eq.narrowband;
       if (eq.narrowband) {
          W.nbRedWavelength   = eq.nb[0]; W.nbRedBandwidth   = eq.nb[1];
@@ -5482,13 +5485,13 @@ return {
 /* beautify ignore:end */
 
 // ############################################################
-// PART 1 - SH Lazy Workflow Part 1 v2.7.40 (unchanged copy)
+// PART 1 - SH Lazy Workflow Part 1 v2.7.41 (unchanged copy)
 // ############################################################
 var SHM_Part1 = (function(PIParameters) {
 var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.40
+// Space Hunter Lazy Workflow Part 1 v2.7.41
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -5748,6 +5751,11 @@ var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 //       main view's own stretch comes back when it is unticked, another
 //       result is picked, Show gradient models is ticked or the panel
 //       closes (Georg 2026-12-17).
+// v2.7.41: No "White ref" log lines (SPFC uses no white reference; the
+//       hidden combo always showed Average Spiral Galaxy). MGC console
+//       warning "Low correlation (below 0.75)": the PI console ate the bare
+//       "<". Note at runSeparation() why MGC's Dual narrowband mode is not
+//       used (Georg 2026-12-20).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -5975,7 +5983,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define P1_SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define P1_SCRIPT_VERSION "v2.7.40"
+#define P1_SCRIPT_VERSION "v2.7.41"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -8600,14 +8608,12 @@ function selectEquipment()
    // Defaults are kept too (the manual: settings are saved when you run).
    WorkflowParameters.saveUserPrefs();
 
-   // Log selections
-   var wr = whiteRefList[WorkflowParameters.selectedWhiteRefIdx];
+   // Log selections (no white reference: SPFC doesn't use one)
    var cam = cameraList[WorkflowParameters.selectedCameraIdx];
    var flt = filterList[WorkflowParameters.selectedFilterIdx];
    var gray = grayFilterList[WorkflowParameters.selectedGrayIdx];
 
-   console.writeln("\nSelected white reference: " + wr.label);
-   console.writeln("Selected camera: " + cam.label);
+   console.writeln("\nSelected camera: " + cam.label);
    console.writeln("Selected gray filter: " + gray.label);
    console.writeln("Selected RGB filters: " + flt.label + " [" + flt.type + "]");
    console.writeln("  R: " + flt.redName);
@@ -9184,6 +9190,13 @@ function channelMedian(image, c)
    return m;
 }
 
+// Why not MGC's Dual narrowband mode (PI 1.9.6 build 1725): MGC cleans the
+// channels only to compute its gradient models - its output still carries
+// the Ha in G and B (tested on a Sadr dual-band master 2026-12-19) - and it
+// runs after SPFC, which already needs clean G/B. Its own kG/kB estimate
+// (Sadr 0.1046 / 0.0343) agrees with the profile values. Measuring kG/kB
+// from the image itself failed on 3 masters (2026-12-20): OIII and
+// gradients bias it, so the factors stay per camera/filter profile.
 function runSeparation()
 {
    console.writeln("\n" + "=".repeat(80));
@@ -9274,7 +9287,6 @@ function runSPFC(afterSeparation)
 
    console.writeln("  No SPFC found in history - proceeding with calibration\n");
 
-   var wr = whiteRefList[WorkflowParameters.selectedWhiteRefIdx];
    var cam = cameraList[WorkflowParameters.selectedCameraIdx];
    var flt = filterList[WorkflowParameters.selectedFilterIdx];
 
@@ -9296,14 +9308,12 @@ function runSPFC(afterSeparation)
       if (!redData)   throw new Error("Red filter not found: " + flt.redName);
       if (!greenData) throw new Error("Green filter not found: " + flt.greenName);
       if (!blueData)  throw new Error("Blue filter not found: " + flt.blueName);
-      console.writeln("White ref:  " + wr.name);
       console.writeln("Camera QE:  " + cam.xspdName + " (" + qeCurve.length + " chars)");
       console.writeln("Gray:       " + gray.name + " (" + grayData.length + " chars)");
       console.writeln("Red filter: " + flt.redName + " (" + redData.length + " chars)");
       console.writeln("Green:      " + flt.greenName + " (" + greenData.length + " chars)");
       console.writeln("Blue:       " + flt.blueName + " (" + blueData.length + " chars)");
    } else {
-      console.writeln("White ref:  " + wr.name);
       console.writeln("Camera QE:  " + cam.xspdName + " (" + qeCurve.length + " chars)");
       console.writeln("Filter curves: not used in narrowband mode");
    }
@@ -9660,7 +9670,7 @@ function mgcLogFactors(f)
       if (f.corr[c] < MGC_LOW_CORRELATION)
          low.push("RGB"[c]);
    if (low.length > 0)
-      console.warningln("⚠  Low correlation (< " + MGC_LOW_CORRELATION.toFixed(2) + ") in " +
+      console.warningln("⚠  Low correlation (below " + MGC_LOW_CORRELATION.toFixed(2) + ") in " +
          low.join("/") + ": the automatic factor there is uncertain - compare with the 1.0 model.");
 }
 
@@ -12007,13 +12017,11 @@ function shmRun(partTwoFollows)
 function shmEquipment()
 {
    var W = WorkflowParameters;
-   var cam = cameraList[W.selectedCameraIdx], flt = filterList[W.selectedFilterIdx],
-       wr = whiteRefList[W.selectedWhiteRefIdx];
+   var cam = cameraList[W.selectedCameraIdx], flt = filterList[W.selectedFilterIdx];
    return {
       enableSPFC: W.enableSPFC,
       camera:     cam ? cam.xspdName : "",
       filterLabel: flt ? flt.label : "",
-      whiteRef:   wr ? wr.name : "",
       narrowband: W.enableNarrowband,
       nb: [ W.nbRedWavelength, W.nbRedBandwidth, W.nbGreenWavelength,
             W.nbGreenBandwidth, W.nbBlueWavelength, W.nbBlueBandwidth ]
