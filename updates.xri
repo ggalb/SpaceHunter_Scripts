@@ -10,19 +10,17 @@
    </description>
    <!-- PixInsight 1.9.6 build 1723 and later (signed ImageSolver engine library). -->
    <platform os="all" arch="noarch" version="1.9.6-0.1723:1.9.6">
-      <package fileName="SpaceHunter_Scripts_20261218.zip" sha1="3bae7906b70481de10bea9241f840e38ecf55a5b" type="script" releaseDate="20261218" title="Space Hunter Scripts 20261218">
+      <package fileName="SpaceHunter_Scripts_20261220.zip" sha1="cb87ad73b25c097072fcac43a66e52058cd9f351" type="script" releaseDate="20261220" title="Space Hunter Scripts 20261220">
          <description>
             <p>Changelog (requires PixInsight 1.9.6 build 1723 or later):</p>
             <p>Compliance with the Certified PixInsight Developer Program (CPDP) Rules, version 1.0.2.</p>
             <p>All scripts code-signed by a Certified PixInsight Developer (GeorgAlbrecht-SpaceHunter).</p>
-            <p>Part 1 v2.7.40, Part 2 v2.4.31, Master v1.0.8; unchanged: +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.</p>
-            <p>Part 1 and Part 2: dialogs in two columns (fit laptop screens).</p>
-            <p>Part 1: note on WBPP Local Normalization gradient correction (avoid a second correction).</p>
-            <p>Part 1: MGC edge correction (1-3) for the selected model in the model panel; automatic-scale-factor models renamed _ASF.</p>
-            <p>Part 1: &quot;Show uncorrected image&quot; in the model and GC result panels.</p>
-            <p>Part 2: info lines in the AutoColor and Auto Display Stretch sections.</p>
-            <p>Master: &quot;Continue without correction&quot; in the model / GC panel runs Part 2 without a gradient step.</p>
-            <p>Manuals updated.</p>
+            <p>Part 1 v2.7.42, Part 2 v2.4.33, Master v1.0.10; unchanged: +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2.</p>
+            <p>Master: Part 2&apos;s white reference is no longer reset to Average Spiral Galaxy by Part 1.</p>
+            <p>Part 2: SPCC uses its own default PSF settings (white balance change below 1 %).</p>
+            <p>Part 1: no &quot;White ref&quot; console lines before SPFC; MGC warning reads &quot;Low correlation (below 0.75)&quot;.</p>
+            <p>Part 1 and Part 2: warning icon at &quot;Generate graphs&quot; (graph windows can cover the image).</p>
+            <p>Manuals updated (Part 1: why not MGC&apos;s Dual narrowband mode).</p>
             <p>Full changelog: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/CHANGELOG.md</p>
          </description>
          <remove>
@@ -81,4 +79,4 @@
       </package>
    </platform>
 </xri>
-<Signature developerId="GeorgAlbrecht-SpaceHunter" timestamp="2026-12-18T21:56:54.468Z" encoding="Base64">AcZMTBAfVxWesmgfXdcUA5MUlfF44umcRn8OlzuCPEhmoeJpXJ7Y7aniAumlql8HB1VitqXs/oR2Org6CaqvCA==</Signature>
+<Signature developerId="GeorgAlbrecht-SpaceHunter" timestamp="2026-12-20T21:34:04.184Z" encoding="Base64">RhhRpPl6f4dASZC98k6ekw0iOjt6OlxAy9kH7HbXeKs4QNvn3DQxPH/i5L1SFQahug8GgTDuFMt9VP0Xc6fpCQ==</Signature>

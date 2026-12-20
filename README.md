@@ -9,7 +9,7 @@ Copyright © 2026 Georg G Albrecht. MIT License.
 
 | PixInsight | Scripts |
 |---|---|
-| 1.9.6 (build 1723 or later) | Part 1 v2.7.40, Part 2 v2.4.31, Master v1.0.8, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2 (code-signed) |
+| 1.9.6 (build 1723 or later) | Part 1 v2.7.42, Part 2 v2.4.33, Master v1.0.10, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2 (code-signed) |
 | 1.9.6 (builds before 1723) | Part 1 v2.7.32, Part 2 v2.4.27, Master v1.0.0, +Previews v2.2.7, NamePreviews v2.1.1, KillPreviews v2.0.2 (code-signed; package of 18 November 2026) |
 
 Older packages (for PixInsight 1.9.5 and earlier) have been withdrawn. The scripts are code-signed.
