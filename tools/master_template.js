@@ -57,6 +57,8 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.10: Built on Part 1 v2.7.42 / Part 2 v2.4.33 (warning icon at
+//          SPFC's / SPCC's "Generate graphs").
 // v1.0.9:  Part 2's white reference is no longer overwritten by Part 1's
 //          (hidden, always Average Spiral Galaxy). Built on Part 1 v2.7.41 /
 //          Part 2 v2.4.32.

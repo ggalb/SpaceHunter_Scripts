@@ -1,7 +1,7 @@
 #engine v8
 #feature-id SHLazyWorkflowPart2 : Space_Hunter > SH Lazy Workflow Part 2
 #feature-icon  @script_icons_dir/SH_WorkFlow2.svg
-#feature-info Space Hunter Lazy Workflow Part 2 v2.4.32<br/>\
+#feature-info Space Hunter Lazy Workflow Part 2 v2.4.33<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 2 v2.4.32
+// Space Hunter Lazy Workflow Part 2 v2.4.33
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -223,6 +223,8 @@
 // v2.4.32: SPCC uses its own defaults for psfAllowClusteredSources and
 //       psfGrowth (were SPFC's false / 1.75). Tested on 3 targets: white
 //       balance change < 1 %, fit sigma 0.6-2 % lower (Georg 2026-12-19).
+// v2.4.33: Warning icon in front of SPCC's "Generate graphs": the graph
+//       windows can open on top of the image and hide it (Georg 2026-12-20).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -246,7 +248,7 @@ CoreApplication.ensureMinimumVersion(1, 9, 6);
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 2"
-#define SCRIPT_VERSION "v2.4.32"
+#define SCRIPT_VERSION "v2.4.33"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -1462,9 +1464,17 @@ var SpaceHunterDialog2 = class extends Dialog
       WorkflowParameters.saveUserPrefs();
    };
 
+   // warning icon in front of the checkbox; the checkbox stays aligned
+   // with the rows above (icon width + one sizer spacing taken off)
+   this.spccGraphsWarning_Icon = new ToolButton( this );
+   this.spccGraphsWarning_Icon.icon = this.scaledResource( ":/messages/warning.png" );
+   this.spccGraphsWarning_Icon.setScaledFixedSize( 20, 20 );
+   this.spccGraphsWarning_Icon.toolTip = "<p>The graphs might land on top of your image and hide it while the next steps run.</p>";
+
    this.spccGraphs_Sizer = new HorizontalSizer;
    this.spccGraphs_Sizer.spacing = 6;
-   this.spccGraphs_Sizer.addUnscaledSpacing( labelWidth + 6 );
+   this.spccGraphs_Sizer.addUnscaledSpacing( labelWidth - this.logicalPixelsToPhysical( 20 ) );
+   this.spccGraphs_Sizer.add( this.spccGraphsWarning_Icon );
    this.spccGraphs_Sizer.add( this.spccGraphs_CheckBox );
    this.spccGraphs_Sizer.addStretch();
 

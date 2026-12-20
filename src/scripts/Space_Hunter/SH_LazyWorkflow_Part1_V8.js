@@ -2,7 +2,7 @@
 
 #feature-id SHLazyWorkflowPart1 : Space_Hunter > SH Lazy Workflow Part 1
 #feature-icon  @script_icons_dir/SH_WorkFlow1.svg
-#feature-info Space Hunter Lazy Workflow Part 1 v2.7.41<br/>\
+#feature-info Space Hunter Lazy Workflow Part 1 v2.7.42<br/>\
    <br/>\
    Automated Linear Image Processing workflow for OSC camera images.<br/>\
    <br/>\
@@ -17,7 +17,7 @@
    See LICENSE file for details: https://github.com/ggalb/SpaceHunter_Scripts/blob/main/LICENSE.
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.41
+// Space Hunter Lazy Workflow Part 1 v2.7.42
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -282,6 +282,9 @@
 //       warning "Low correlation (below 0.75)": the PI console ate the bare
 //       "<". Note at runSeparation() why MGC's Dual narrowband mode is not
 //       used (Georg 2026-12-20).
+// v2.7.42: Warning icon in front of SPFC's "Generate graphs": the graph
+//       windows can open on top of the image and hide the gradient models
+//       (Georg 2026-12-20).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -513,7 +516,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define SCRIPT_VERSION "v2.7.41"
+#define SCRIPT_VERSION "v2.7.42"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -1918,9 +1921,17 @@ constructor()
       WorkflowParameters.saveUserPrefs();
    };
 
+   // warning icon in front of the checkbox; the checkbox stays aligned
+   // with the rows above (icon width + one sizer spacing taken off)
+   this.spfcGraphsWarning_Icon = new ToolButton( this );
+   this.spfcGraphsWarning_Icon.icon = this.scaledResource( ":/messages/warning.png" );
+   this.spfcGraphsWarning_Icon.setScaledFixedSize( 20, 20 );
+   this.spfcGraphsWarning_Icon.toolTip = "<p>The graphs might land on top of your image and hide the gradient models on the previews.</p>";
+
    this.spfcGraphs_Sizer = new HorizontalSizer;
    this.spfcGraphs_Sizer.spacing = 6;
-   this.spfcGraphs_Sizer.addUnscaledSpacing( labelWidth + 6 );
+   this.spfcGraphs_Sizer.addUnscaledSpacing( labelWidth - this.logicalPixelsToPhysical( 20 ) );
+   this.spfcGraphs_Sizer.add( this.spfcGraphsWarning_Icon );
    this.spfcGraphs_Sizer.add( this.spfcGraphs_CheckBox );
    this.spfcGraphs_Sizer.addStretch();
 

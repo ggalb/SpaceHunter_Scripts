@@ -2,9 +2,9 @@
 
 #feature-id SHLazyWorkflowMaster : Space_Hunter > SH Lazy Workflow Master
 #feature-icon  @script_icons_dir/SH_Master.svg
-#feature-info Space Hunter Lazy Workflow Master v1.0.9<br/>\
+#feature-info Space Hunter Lazy Workflow Master v1.0.10<br/>\
    <br/>\
-   Runs SH Lazy Workflow Part 1 (v2.7.41) and Part 2 (v2.4.32) as one workflow.<br/>\
+   Runs SH Lazy Workflow Part 1 (v2.7.42) and Part 2 (v2.4.33) as one workflow.<br/>\
    Part 2 continues right after a background model or GC result is applied<br/>\
    in Part 1's chooser panel. Stops after opening DBE, and picks up where<br/>\
    the image was left (re-run marks and History Explorer).<br/>\
@@ -13,11 +13,11 @@
    AutoColor.js Copyright &copy; 2016 Hartmut V. Bornemann. Used with written permission.
 
 // ============================================================
-// Space Hunter Lazy Workflow Master v1.0.9
+// Space Hunter Lazy Workflow Master v1.0.10
 //
 // GENERATED FILE - DO NOT EDIT. Built by build_master.py from:
-//   SH_LazyWorkflow_Part1_V8.js v2.7.41  (sha1 2e91495ee0d3a2f24993080ce0f5438c9def11fd)
-//   SH_LazyWorkflow_Part2_V8.js v2.4.32  (sha1 cd9faed4ca62f3d0d34b8b803eb4468f05602450)
+//   SH_LazyWorkflow_Part1_V8.js v2.7.42  (sha1 6592cfc5c55fc0b5a27d2e238ae08a597dddf3be)
+//   SH_LazyWorkflow_Part2_V8.js v2.4.33  (sha1 123583dbba149ca8f57b1689ecc395e5d9b3b89a)
 //   source folder: src/scripts/Space_Hunter
 //   built 2026-12-20
 //
@@ -60,6 +60,8 @@
 //          Part 2's dialog is skipped at M1 already (v0.2.1). Run the master again
 //          afterwards: a DBE / MGC / GC / ABE step in the active history
 //          (or Part 1's gradient mark) counts as "Part 1 done".
+// v1.0.10: Built on Part 1 v2.7.42 / Part 2 v2.4.33 (warning icon at
+//          SPFC's / SPCC's "Generate graphs").
 // v1.0.9:  Part 2's white reference is no longer overwritten by Part 1's
 //          (hidden, always Average Spiral Galaxy). Built on Part 1 v2.7.41 /
 //          Part 2 v2.4.32.
@@ -116,7 +118,7 @@
 CoreApplication.ensureMinimumVersion(1, 9, 6);
 
 #define SHM_NAME    "Space Hunter Lazy Workflow Master"
-#define SHM_VERSION "v1.0.9"
+#define SHM_VERSION "v1.0.10"
 // Manual folder = MENU name (Dialog.browseScriptDocumentation), not the ID.
 var SHM_DOC_NAME = "SH Lazy Workflow Master";
 
@@ -139,13 +141,13 @@ function shmPrefixedParameters(P, prefix)
 
 
 // ############################################################
-// PART 2 - SH Lazy Workflow Part 2 v2.4.32 (unchanged copy)
+// PART 2 - SH Lazy Workflow Part 2 v2.4.33 (unchanged copy)
 // ############################################################
 var SHM_Part2 = (function(PIParameters) {
 var Parameters = shmPrefixedParameters(PIParameters, "P2_");
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 2 v2.4.32
+// Space Hunter Lazy Workflow Part 2 v2.4.33
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -351,6 +353,8 @@ var Parameters = shmPrefixedParameters(PIParameters, "P2_");
 // v2.4.32: SPCC uses its own defaults for psfAllowClusteredSources and
 //       psfGrowth (were SPFC's false / 1.75). Tested on 3 targets: white
 //       balance change < 1 %, fit sigma 0.6-2 % lower (Georg 2026-12-19).
+// v2.4.33: Warning icon in front of SPCC's "Generate graphs": the graph
+//       windows can open on top of the image and hide it (Georg 2026-12-20).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -374,7 +378,7 @@ CoreApplication.ensureMinimumVersion(1, 9, 6);
 // ============================================================
 
 #define P2_SCRIPT_NAME    "Space Hunter Lazy Workflow Part 2"
-#define P2_SCRIPT_VERSION "v2.4.32"
+#define P2_SCRIPT_VERSION "v2.4.33"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -1590,9 +1594,17 @@ var SpaceHunterDialog2 = class extends Dialog
       WorkflowParameters.saveUserPrefs();
    };
 
+   // warning icon in front of the checkbox; the checkbox stays aligned
+   // with the rows above (icon width + one sizer spacing taken off)
+   this.spccGraphsWarning_Icon = new ToolButton( this );
+   this.spccGraphsWarning_Icon.icon = this.scaledResource( ":/messages/warning.png" );
+   this.spccGraphsWarning_Icon.setScaledFixedSize( 20, 20 );
+   this.spccGraphsWarning_Icon.toolTip = "<p>The graphs might land on top of your image and hide it while the next steps run.</p>";
+
    this.spccGraphs_Sizer = new HorizontalSizer;
    this.spccGraphs_Sizer.spacing = 6;
-   this.spccGraphs_Sizer.addUnscaledSpacing( labelWidth + 6 );
+   this.spccGraphs_Sizer.addUnscaledSpacing( labelWidth - this.logicalPixelsToPhysical( 20 ) );
+   this.spccGraphs_Sizer.add( this.spccGraphsWarning_Icon );
    this.spccGraphs_Sizer.add( this.spccGraphs_CheckBox );
    this.spccGraphs_Sizer.addStretch();
 
@@ -5485,13 +5497,13 @@ return {
 /* beautify ignore:end */
 
 // ############################################################
-// PART 1 - SH Lazy Workflow Part 1 v2.7.41 (unchanged copy)
+// PART 1 - SH Lazy Workflow Part 1 v2.7.42 (unchanged copy)
 // ############################################################
 var SHM_Part1 = (function(PIParameters) {
 var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 
 // ============================================================
-// Space Hunter Lazy Workflow Part 1 v2.7.41
+// Space Hunter Lazy Workflow Part 1 v2.7.42
 //
 // Copyright (c) 2026 Georg G Albrecht. MIT License.
 // See LICENSE file for details.
@@ -5756,6 +5768,9 @@ var Parameters = shmPrefixedParameters(PIParameters, "P1_");
 //       warning "Low correlation (below 0.75)": the PI console ate the bare
 //       "<". Note at runSeparation() why MGC's Dual narrowband mode is not
 //       used (Georg 2026-12-20).
+// v2.7.42: Warning icon in front of SPFC's "Generate graphs": the graph
+//       windows can open on top of the image and hide the gradient models
+//       (Georg 2026-12-20).
 // ============================================================
 //
 // THIS SCRIPT IS FOR OSC CAMERA IMAGES ONLY
@@ -5983,7 +5998,7 @@ function resolveMARSFilesScan()
 // ============================================================
 
 #define P1_SCRIPT_NAME    "Space Hunter Lazy Workflow Part 1"
-#define P1_SCRIPT_VERSION "v2.7.41"
+#define P1_SCRIPT_VERSION "v2.7.42"
 // Dialog.browseScriptDocumentation() takes the MENU name (last part of the
 // #feature-id menu path), not the ID, and opens doc/scripts/<name>/<name>.html.
 // Tested in PI 2026-10-12. Keep in sync with #feature-id and the manual folder.
@@ -7388,9 +7403,17 @@ constructor()
       WorkflowParameters.saveUserPrefs();
    };
 
+   // warning icon in front of the checkbox; the checkbox stays aligned
+   // with the rows above (icon width + one sizer spacing taken off)
+   this.spfcGraphsWarning_Icon = new ToolButton( this );
+   this.spfcGraphsWarning_Icon.icon = this.scaledResource( ":/messages/warning.png" );
+   this.spfcGraphsWarning_Icon.setScaledFixedSize( 20, 20 );
+   this.spfcGraphsWarning_Icon.toolTip = "<p>The graphs might land on top of your image and hide the gradient models on the previews.</p>";
+
    this.spfcGraphs_Sizer = new HorizontalSizer;
    this.spfcGraphs_Sizer.spacing = 6;
-   this.spfcGraphs_Sizer.addUnscaledSpacing( labelWidth + 6 );
+   this.spfcGraphs_Sizer.addUnscaledSpacing( labelWidth - this.logicalPixelsToPhysical( 20 ) );
+   this.spfcGraphs_Sizer.add( this.spfcGraphsWarning_Icon );
    this.spfcGraphs_Sizer.add( this.spfcGraphs_CheckBox );
    this.spfcGraphs_Sizer.addStretch();
 
