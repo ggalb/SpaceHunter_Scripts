@@ -322,6 +322,9 @@ B:  $T - ( $T[0] - med( $T[0] ) ) * kB
       \s {Filter selection} and choose L, Ha, OIII, OIII, together with
       \lref step_spfc {narrowband filters mode} in SPFC and, ideally, the
       \lref separation {Ha/OIII separation} (\figref part1_dialog).
+      The script runs MGC in its normal mode, not in MGC's \s {Dual
+      narrowband} mode (PixInsight 1.9.6 build 1725): see
+      \lref separation {Step 2a} for why.
 
       \note {
          \s {WBPP can correct gradients too.} WeightedBatchPreprocessing's
