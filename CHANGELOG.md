@@ -4,6 +4,27 @@ Newest release first. Each script's source file also has a detailed change log i
 
 ---
 
+## 20 December 2026 (V8, PixInsight 1.9.6 build 1723 or later, code-signed)
+
+**Part 1 (v2.7.42):**
+
+- Warning icon at SPFC's "Generate graphs": the graph windows can open on top of the image and hide the gradient models.
+- Console: no more "White ref" lines before SPFC (SPFC uses no white reference).
+- Console: the MGC warning now reads "Low correlation (below 0.75)" (the "<" was lost in the console).
+- Manual: why Part 1 keeps its own Ha/OIII separation instead of MGC's Dual narrowband mode (PixInsight 1.9.6 build 1725); example factors for IMX571 + ALP-T corrected to kG = 0.10.
+
+**Part 2 (v2.4.33):**
+
+- Warning icon at SPCC's "Generate graphs": the graph windows can open on top of the image.
+- SPCC uses its own default PSF settings (clustered sources, PSF growth). Tested on three targets: white balance changes below 1 %.
+
+**Master (v1.0.10):**
+
+- Contains Part 1 v2.7.42 and Part 2 v2.4.33.
+- Part 2's white reference is no longer reset to Average Spiral Galaxy by Part 1.
+
+---
+
 ## 18 December 2026 (V8, PixInsight 1.9.6 build 1723 or later, code-signed)
 
 **Part 1 (v2.7.40):**
